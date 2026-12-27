@@ -1,0 +1,336 @@
+.journey {
+  --ink: #152225;
+  --sun: #ffcf48;
+  position: fixed;
+  inset: 0;
+  background: #776044;
+  color: var(--ink);
+  color-scheme: light;
+  font:
+    650 15px/1.3 "DM Sans Variable",
+    sans-serif;
+  isolation: isolate;
+  user-select: none;
+}
+.journey button,
+.journey a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.journey :is(button, a):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.journey :is(button, a) svg,
+.journey footer svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.2;
+}
+.playfield,
+.playfield::after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.playfield {
+  cursor: crosshair;
+}
+.playfield::after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    #24170840,
+    transparent 18%,
+    transparent 78%,
+    #2117054d
+  );
+}
+.greeting {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  transform: translate(-50%, -100%);
+  padding: 6px 12px;
+  white-space: nowrap;
+  background: #fffdf6;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px #23130333;
+}
+.greeting::after,
+.destination::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #fffdf6;
+}
+.destination.walking {
+  visibility: hidden;
+}
+.destination {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 24px));
+  background: var(--sun);
+  padding: 12px 17px;
+  border-radius: 15px;
+  font-weight: 800;
+  font-size: 16px;
+  filter: drop-shadow(0 4px 5px #34170744);
+}
+.destination::after {
+  border-top-color: var(--sun);
+  border-width: 8px;
+}
+.destination::before {
+  content: "";
+  position: absolute;
+  top: calc(100% + 17px);
+  width: 38px;
+  height: 15px;
+  border-radius: 100%;
+  border: 3px solid var(--sun);
+  background: #ffcf4855;
+}
+.destination:hover {
+  --sun: #ffe486;
+}
+.journey .next-stop[data-stop="Klarna"] {
+  --sun: #ffb6d5;
+}
+.journey .next-stop[data-stop="Flybondi"] {
+  --sun: #ffc400;
+}
+.journey .next-stop[hidden] {
+  display: none;
+}
+.journey header {
+  position: absolute;
+  top: max(26px, env(safe-area-inset-top));
+  inset-inline: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.journey .glass {
+  pointer-events: auto;
+  color: #fffef6;
+  background: #111d20e8;
+  backdrop-filter: blur(15px);
+  border: 1px solid #ffffff30;
+  box-shadow: 0 3px 14px #1b110a30;
+  border-radius: 100px;
+}
+.journey button.glass:hover {
+  background: #263335;
+}
+.journey .identity {
+  text-align: left;
+  padding: 7px 20px 7px 7px;
+  gap: 12px;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.avatar {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--sun);
+  border-radius: 100%;
+}
+.journey .avatar svg {
+  width: 60%;
+  height: 60%;
+  position: absolute;
+  bottom: 20%;
+  right: 20%;
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  fill: currentColor;
+  padding: 3px;
+}
+.journey small {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.identity small {
+  color: #e7e6de;
+}
+.journey small svg {
+  width: 13px;
+  height: 13px;
+  color: var(--sun);
+}
+.journey nav {
+  display: flex;
+  gap: 10px;
+}
+.journey nav button {
+  height: 48px;
+  padding: 0 18px;
+}
+.journey nav button:last-child {
+  width: 48px;
+  padding: 0;
+}
+.journey footer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(26px, env(safe-area-inset-bottom));
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+.journey footer.glass {
+  pointer-events: none;
+}
+.journey .experience-link {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #ffcf48;
+  border-radius: 32px;
+  box-shadow: 0 4px 16px #35240342;
+  padding: 16px 22px;
+  font-weight: 800;
+}
+.journey .experience-link:hover {
+  background: #ffe396;
+}
+.journey .next-stop[data-stop="Buenos Aires"] {
+  --sun: #93d9ff;
+  white-space: nowrap;
+}
+.journey footer svg {
+  color: var(--sun);
+}
+.keyboard {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding-right: 17px;
+  border-right: 1px solid #ffffff40;
+  margin-right: 8px;
+}
+.keyboard kbd {
+  border: 1px solid #ffffff63;
+  border-radius: 5px;
+  padding: 2px 5px;
+  font:
+    650 12px "DM Sans Variable",
+    sans-serif;
+}
+.keyboard kbd:last-child {
+  margin-right: 5px;
+}
+.tap {
+  display: none;
+}
+.journey dialog {
+  margin: auto;
+  width: min(410px, 90vw);
+  border-radius: 24px;
+  color: inherit;
+  background: #fffcf5;
+}
+.journey dialog::backdrop {
+  background: #06191f80;
+  backdrop-filter: blur(5px);
+}
+.journey article {
+  padding: 28px;
+}
+.journey h2 {
+  margin: 0 0 18px;
+  font:
+    800 30px "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+.journey p {
+  margin-bottom: 20px;
+  font-weight: 450;
+  line-height: 1.6;
+}
+.journey .close {
+  float: right;
+  border-radius: 50%;
+  padding: 9px;
+  background: #19221d0a;
+}
+.journey dialog :is(a, button:not(.close)) {
+  width: 100%;
+  justify-content: flex-start;
+  border-top: 1px solid #0002;
+  padding: 15px 0;
+}
+.journey dialog :is(a, button):hover {
+  color: #926010;
+}
+.journey dialog small {
+  margin-top: 5px;
+}
+@media (pointer: coarse), (max-width: 620px) {
+  .keyboard,
+  .click {
+    display: none;
+  }
+  .tap {
+    display: inline;
+  }
+}
+@media (max-width: 620px) {
+  .journey header {
+    inset-inline: 12px;
+    top: max(14px, env(safe-area-inset-top));
+  }
+  .journey .identity {
+    font-size: 16px;
+    padding: 5px 11px 5px 5px;
+    gap: 8px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .journey small {
+    font-size: 11px;
+  }
+  .journey nav {
+    gap: 5px;
+  }
+  .journey nav button {
+    padding: 0 11px;
+    height: 43px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .journey nav button:last-child {
+    width: 43px;
+  }
+}

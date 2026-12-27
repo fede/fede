@@ -1,72 +1,156 @@
+import { useRef, useState } from "react";
+import { Link, useLoaderData } from "react-router";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  MousePointer2,
+  PawPrint,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import { getAllMDXNotes } from "../utils/mdx";
-import { useLoaderData, Link } from "react-router";
+import Walk, { stops } from "../walk";
+import "@fontsource-variable/dm-sans";
+import "./home.css";
+
+const linkedin = "https://www.linkedin.com/in/federatier/";
 
 export async function loader() {
-  const notes = await getAllMDXNotes();
-  return { notes };
+  return { notes: await getAllMDXNotes() };
 }
 
-export const meta = () => {
-  return [
-    { title: "Fede Ratier" },
-    {
-      name: "description",
-      content:
-        "Federico Ratier - Engineering Manager, Tech Lead, Product Lead, and Sound Engineer",
-    },
-  ];
-};
+export const meta = () => [
+  { title: "Fede Ratier — A walk through Stockholm" },
+  {
+    name: "description",
+    content:
+      "Walk with Fede Ratier and his dog from Stockholm to Buenos Aires via SAS Scandinavian Airlines, Klarna and Flybondi.",
+  },
+];
 
 export default function Home() {
   const { notes } = useLoaderData();
+  const dialog = useRef(null);
+  const [page, setPage] = useState("Notes");
+  const [location, setLocation] = useState(0);
+  const [trip, setTrip] = useState(0);
+
+  function open(title) {
+    setPage(title);
+    dialog.current.showModal();
+  }
 
   return (
-    <div className="flex justify-center p-8">
-      <div className="max-w-md space-y-6">
-        <div className="mb-10 m-auto w-72 h-96 bg-white p-3 shadow-lg shadow-stone-400 dark:shadow-stone-800 transform rotate-2 hover:rotate-0 transition-transform duration-300">
-          <div className="w-full h-78 bg-[url(/me.jpeg)] bg-cover bg-center"></div>
-        </div>
-        <h1>Fede Ratier</h1>
-        <p className="text-lg leading-relaxed">
-          Jumping between engineering manager, tech lead and product owner.
-        </p>
-        <div className="flex space-x-4">
-          <Link
-            className="underline py-2"
-            to="https://www.linkedin.com/in/federatier/"
+    <main className="journey">
+      <Walk key={trip} location={location} onTravel={setLocation} />
+      <header>
+        <button className="identity glass" onClick={() => open("Fede Ratier")}>
+          <span className="avatar">
+            <PawPrint />
+          </span>
+          <span>
+            Fede Ratier
+            <small aria-live="polite">
+              <MapPin />
+              {stops[location].name}
+            </small>
+          </span>
+        </button>
+        <nav>
+          <button className="glass" onClick={() => open("Notes")}>
+            <BookOpen /> Notes
+          </button>
+          <button
+            className="glass"
+            aria-label="Menu"
+            onClick={() => open("Fede Ratier")}
           >
-            LinkedIn
-          </Link>
-          <Link className="underline py-2" to="https://github.com/fede">
-            Github
-          </Link>
-        </div>
-        <p className="text-lg leading-relaxed">
-          Want to contact me?{" "}
-          <a href="mailto:hello@federatier.com" className="hover:underline">
-            hello@federatier.com
-          </a>
-        </p>
-
-        <h2 className="text-sm uppercase font-bold pt-4">Notes</h2>
-        {notes && notes.length > 0 && (
-          <div className="space-y-2 grid gap-2">
-            {notes.map((note) => (
-              <div className="" key={note.slug}>
-                <Link to={`/note/${note.slug}`}>
-                  <h3 className="text-xl font-semibold">{note.title}</h3>
-                </Link>
-
-                {note.updated && (
-                  <p className="text-xs">
-                    Last update: {note.updated} | {note.tag}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+            <Menu />
+          </button>
+        </nav>
+      </header>
+      {location === stops.length - 1 ? (
+        <a
+          className="experience-link"
+          href={linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Linkedin /> Previous experiences <ArrowUpRight />
+        </a>
+      ) : (
+        <footer className="glass">
+          <span className="keyboard">
+            <kbd>W</kbd>
+            <kbd>A</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd> Move
+          </span>
+          <MousePointer2 /> <span className="click">Click to walk</span>
+          <span className="tap">Tap to walk</span>
+        </footer>
+      )}
+      <dialog
+        ref={dialog}
+        aria-labelledby="title"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <article>
+          <button
+            className="close"
+            aria-label="Close"
+            onClick={() => dialog.current.close()}
+          >
+            <X />
+          </button>
+          <h2 id="title">{page}</h2>
+          {page === "Notes" ? (
+            notes.map((note) => (
+              <Link key={note.slug} to={`/note/${note.slug}`}>
+                <span>
+                  {note.title}
+                  <small>
+                    {[note.updated, note.tag].filter(Boolean).join(" · ")}
+                  </small>
+                </span>
+                <ArrowUpRight />
+              </Link>
+            ))
+          ) : (
+            <>
+              <p>
+                Hej! I’m Fede. I jump between engineering manager, tech lead and
+                product owner.
+              </p>
+              <a href={linkedin}>
+                <Linkedin /> LinkedIn
+              </a>
+              <a href="https://github.com/fede">
+                <Github /> GitHub
+              </a>
+              <a href="mailto:hello@federatier.com">
+                <Mail /> hello@federatier.com
+              </a>
+              <button
+                onClick={() => {
+                  setLocation(0);
+                  setTrip((n) => n + 1);
+                  dialog.current.close();
+                }}
+              >
+                <RotateCcw /> Restart walk
+              </button>
+            </>
+          )}
+        </article>
+      </dialog>
+    </main>
   );
 }

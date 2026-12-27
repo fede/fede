@@ -9,9 +9,11 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
     "@mdx-js/mdx": "^3.1.1",
     "@react-router/node": "^7.18.2",
     "@react-router/serve": "^7.18.2",
+    "d3-timer": "^3.0.2",
     "isbot": "^5.2.1",
     "lucide-react": "^0.525.0",
     "react": "^19.2.8",
@@ -22,7 +24,8 @@
     "remark": "^15.0.1",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
-    "remark-rehype": "^11.1.2"
+    "remark-rehype": "^11.1.2",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@react-router/dev": "^7.18.2",

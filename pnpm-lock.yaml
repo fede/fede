@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@mdx-js/mdx':
         specifier: ^3.1.1
         version: 3.1.1
@@ -17,6 +20,9 @@ importers:
       '@react-router/serve':
         specifier: ^7.18.2
         version: 7.18.2(react-router@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(typescript@5.9.3)
+      d3-timer:
+        specifier: ^3.0.2
+        version: 3.0.2
       isbot:
         specifier: ^5.2.1
         version: 5.2.1
@@ -50,6 +56,9 @@ importers:
       remark-rehype:
         specifier: ^11.1.2
         version: 11.1.2
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
     devDependencies:
       '@react-router/dev':
         specifier: ^7.18.2
@@ -369,6 +378,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/dm-sans@6.0.0':
+    resolution: {integrity: sha512-4sap7Cq1XKLu7z6Gf2C8+S6uuaUt8m9OJ2uC64agNtA6TVzDkqziPjj2I4A703RBj2Rj/7H7n45ToDKcV5EbFA==}
 
   '@jridgewell/gen-mapping@0.3.12':
     resolution: {integrity: sha512-OuLGC46TjB5BbN1dH8JULVVZY4WTdkF7tV9Ys6wLL1rubZnCMstOhNHueU5bLCrnRuDhKPDM4g6sw4Bel5Gzqg==}
@@ -812,6 +824,10 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  d3-timer@3.0.2:
+    resolution: {integrity: sha512-1Il1aliroVSErrv5aulRBxAY+7+DnaoLIWGd1C6SsBTWDeobWiP/V69vwb8vT6abR1kKwaNe1196pmaQ1fK90A==}
+    engines: {node: '>=12'}
 
   debug@2.6.9:
     resolution: {integrity: sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA==}
@@ -1579,6 +1595,9 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
+
   tinyglobby@0.2.14:
     resolution: {integrity: sha512-tX5e7OM1HnYr2+a2C/4V0htOcSQcoSTH9KgJnVvNm5zm/cyEWKJ7j7YutsH9CxMdtOkkLFy2AHrMci9IM8IPZQ==}
     engines: {node: '>=12.0.0'}
@@ -1997,6 +2016,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.7':
     optional: true
+
+  '@fontsource-variable/dm-sans@6.0.0': {}
 
   '@jridgewell/gen-mapping@0.3.12':
     dependencies:
@@ -2436,6 +2457,8 @@ snapshots:
   cookie@1.0.2: {}
 
   csstype@3.2.3: {}
+
+  d3-timer@3.0.2: {}
 
   debug@2.6.9:
     dependencies:
@@ -3496,6 +3519,8 @@ snapshots:
   tailwindcss@4.3.3: {}
 
   tapable@2.3.3: {}
+
+  three@0.188.0: {}
 
   tinyglobby@0.2.14:
     dependencies:
