@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, House, Plane } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, House, Music, Music2, Plane, PlaneLanding } from "lucide-react";
 import { timer } from "d3-timer";
 import * as T from "three";
 import { makeWorld } from "./diorama";
+import { sofarRoom } from "./sofar.js";
 import { klarnaRoom, roomX, threshold, roomEnd } from "./klarna";
 import { cityStart, plazaX } from "./buenos-aires";
 
@@ -39,7 +40,7 @@ const keys = {
 };
 const clamp = T.MathUtils.clamp;
 const ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
-function walk(root, onTravel) {
+function walk(root, onTravel, onVisit) {
   const renderer = new T.WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
   root.prepend(canvas);
@@ -63,11 +64,16 @@ function walk(root, onTravel) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   scene.add(sun, sun.target, new T.HemisphereLight("#e0ecff", "#cebcae", 1.53));
-  const { player, dog, pose } = makeWorld(scene);
+  const { player, dog, boat, pose } = makeWorld(scene);
+  const banana = root.querySelector(".boat-banana");
+  const bananaPoint = new T.Vector3();
   const destination = root.querySelector(".destination");
   const next = root.querySelector(".next-stop");
   let room;
   const greeting = root.querySelector(".greeting");
+  const door = root.querySelector(".music-door");
+  const doorway = new T.Vector3(-5, 1.45, -3.12);
+  let concert;
   const route = new T.Line(
     new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]),
     new T.LineDashedMaterial({
@@ -135,6 +141,7 @@ function walk(root, onTravel) {
   next.addEventListener("click", enter);
   destination.addEventListener("click", go);
   function click(event) {
+    if (root.classList.contains("concert")) return;
     const ray = new T.Raycaster();
     ray.setFromCamera(
       { x: (event.clientX / w) * 2 - 1, y: 1 - (event.clientY / h) * 2 },
@@ -150,6 +157,10 @@ function walk(root, onTravel) {
   }
   canvas.addEventListener("click", click);
   function key(event) {
+    if (root.classList.contains("concert")) {
+      if (event.type === "keydown" && event.key === "Escape" && !document.querySelector("dialog[open]")) onVisit(false);
+      return;
+    }
     const code = event.key.toLowerCase();
     if (!Object.hasOwn(keys, code)) return;
     if (event.type === "keyup") {
@@ -199,6 +210,19 @@ function walk(root, onTravel) {
     last = ms;
     if (document.querySelector("dialog[open]")) {
       clear();
+      return;
+    }
+    if (root.classList.contains("concert")) {
+      if (!concert) {
+        pose(0, 0, 0);
+        concert = sofarRoom(player.clone());
+      }
+      clear();
+      start();
+      target = null;
+      auto = false;
+      concert.play(ms / 1000, w / h);
+      renderer.render(concert.scene, concert.camera);
       return;
     }
     direction.set(0, 0, 0);
@@ -285,6 +309,7 @@ function walk(root, onTravel) {
       );
     focus.lerp(new T.Vector3(pos.x + 0.45, 1.22, -2.03 + pos.z * 0.32), entry);
     focus.lerp(new T.Vector3(pos.x + 0.4, 2.4, -2.55), arrival);
+    focus.x -= (1 - reveal) * clamp(5.45 - camera.right, 0, 2.45);
     camera.position
       .copy(focus)
       .add(
@@ -296,6 +321,22 @@ function walk(root, onTravel) {
       );
     camera.lookAt(focus);
     camera.updateMatrixWorld();
+    // Anchor the bottom of the peel to the cabin roof in boat coordinates.
+    bananaPoint.set(0.1, 1.12, 0);
+    boat.localToWorld(bananaPoint).project(camera);
+    banana.hidden = stop !== 0 || Math.abs(bananaPoint.x) > 1.15;
+    if (!banana.hidden) {
+      banana.style.left = `${(1 + bananaPoint.x) * 50}%`;
+      banana.style.top = `${(1 - bananaPoint.y) * 50}%`;
+      banana.style.width = `${(h * camera.zoom) / (2 * camera.top)}px`;
+      banana.style.rotate = `${-boat.rotation.z}rad`;
+    }
+    const point = doorway.clone().project(camera);
+    door.hidden = stop !== 0 || Math.abs(point.x) > 1.2;
+    if (!door.hidden) {
+      const unit = h * camera.zoom / (2 * camera.top);
+      door.style.cssText = `left:${(1 + point.x) * 50}%;top:${(1 - point.y) * 50}%;font-size:${unit}px`;
+    }
     sun.target.position.copy(pos);
     sun.position.set(pos.x - 9, 18, pos.z + 11);
     sun.shadow.autoUpdate = moving || pace > 0.01;
@@ -336,30 +377,62 @@ function walk(root, onTravel) {
     window.removeEventListener("blur", clear);
     destination.removeEventListener("click", go);
     next.removeEventListener("click", enter);
-    scene.traverse((o) => {
+    function dispose(o) {
       if (o.isInstancedMesh) o.dispose();
       o.geometry?.dispose();
       o.material?.map?.dispose();
       o.material?.dispose();
-    });
+    }
+    scene.traverse(dispose);
+    concert?.scene.traverse(dispose);
     sun.shadow.dispose();
     renderer.dispose();
     canvas.remove();
   };
 }
 
-export default function Walk({ location, onTravel }) {
+export default function Walk({ location, onTravel, concert, onVisit }) {
   const root = useRef(null);
-  useEffect(() => walk(root.current, onTravel), [onTravel]);
+  useEffect(() => walk(root.current, onTravel, onVisit), [onTravel, onVisit]);
   const back = stops[location - 1];
   const forward = stops[location + 1];
   return (
     <section
-      className="playfield"
+      className={concert ? "playfield concert" : "playfield"}
       ref={root}
       aria-label="Walk with Fede and his dog"
     >
       <div className="greeting">Hej!</div>
+      {location === 1 && (
+        <a
+          className="arlanda-sign"
+          href="https://rateairports.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Welcome to Arlanda — visit Rate Airports (opens in a new tab)"
+        >
+          <PlaneLanding />
+          <span>Welcome to <strong>Arlanda</strong></span>
+          <ArrowUpRight />
+        </a>
+      )}
+      <a className="boat-banana" href="https://gorillabas.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Gorillabas (opens in a new tab)">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="peel" x2="0.35" y2="1">
+              <stop stopColor="#fffbd3" />
+              <stop offset=".63" stopColor="#ffe42b" />
+              <stop offset="1" stopColor="#ffab08" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#peel)" stroke="#fff49b" strokeWidth="1.5" d="M5 42Q41 48 44 15L42 7L49 5L51 14C72 42 33 72 5 46Z" />
+          <path fill="none" stroke="#fffbd0" strokeWidth="2.5" strokeLinecap="round" d="M12 46Q45 51 49 20" />
+          <path fill="#72421e" d="M41 6L49 3L50 8L43 10ZM4 41L9 42L7 48L3 46Z" />
+        </svg>
+      </a>
+      <button className="music-door" aria-label="Enter Sofar Sounds" onClick={() => onVisit(true)}>
+        <Music /><Music2 /><Music />
+      </button>
       <button className="destination">
         {back ? (
           <>

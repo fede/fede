@@ -616,6 +616,7 @@ export function makeWorld(scene) {
   const player = group(scene);
   contactShadow(player, 0, 0, 1.36, 0.94);
   const torso = group(player, 0, 0.97, 0);
+  torso.name = "torso";
   const skin = "#dc986c",
     denim = shirt(),
     pants = "#a08152";
@@ -667,6 +668,7 @@ export function makeWorld(scene) {
     ball(torso, "#b0aa8e", s * 0.145, 0.418, 0.165, 0.018, 0.018, 0.018);
   }
   const head = group(torso, 0, 0.856, 0.035);
+  head.name = "head";
   head.scale.setScalar(0.63);
   head.rotation.x = -0.13;
   form(head, skin, 0, 0, 0, 1.13, [
@@ -750,6 +752,7 @@ export function makeWorld(scene) {
         0.011,
       );
     const arm = group(torso, s * 0.282, 0.547, 0);
+    arm.name = `arm${s}`;
     form(arm, denim, 0, 0, 0, 1.04, [
       [-0.37, 0.072],
       [-0.33, 0.096],
@@ -762,6 +765,7 @@ export function makeWorld(scene) {
       [0.091, 0],
     ]);
     const elbow = group(arm, 0, -0.32, 0);
+    elbow.name = `elbow${s}`;
     form(elbow, denim, 0, 0, 0, 1.09, [
       [-0.316, 0.079],
       [-0.27, 0.074],
@@ -774,7 +778,7 @@ export function makeWorld(scene) {
     ]);
     ball(elbow, skin, 0, -0.384, 0, 0.115, 0.196, 0.13);
     ball(elbow, skin, -0.05 * s, -0.36, 0.055, 0.06, 0.104, 0.062);
-    if (s === 1) ball(elbow, ink, 0, -0.405, 0.061, 0.135, 0.135, 0.088);
+    if (s === 1) ball(elbow, ink, 0, -0.405, 0.061, 0.135, 0.135, 0.088).name = "leash";
     limbs.push({ s, arm, leg, knee, boot, elbow });
   }
   const dog = group(scene);
@@ -869,5 +873,5 @@ export function makeWorld(scene) {
     }
     attr.needsUpdate = true;
   }
-  return { player, dog, pose };
+  return { player, dog, boat, pose };
 }

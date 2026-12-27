@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import {
+  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Github,
@@ -38,6 +39,7 @@ export default function Home() {
   const dialog = useRef(null);
   const [page, setPage] = useState("Notes");
   const [location, setLocation] = useState(0);
+  const [concert, setConcert] = useState(false);
   const [trip, setTrip] = useState(0);
 
   function open(title) {
@@ -47,7 +49,7 @@ export default function Home() {
 
   return (
     <main className="journey">
-      <Walk key={trip} location={location} onTravel={setLocation} />
+      <Walk key={trip} location={location} onTravel={setLocation} concert={concert} onVisit={setConcert} />
       <header>
         <button className="identity glass" onClick={() => open("Fede Ratier")}>
           <span className="avatar">
@@ -57,7 +59,7 @@ export default function Home() {
             Fede Ratier
             <small aria-live="polite">
               <MapPin />
-              {stops[location].name}
+              {concert ? "Sofar Sounds" : stops[location].name}
             </small>
           </span>
         </button>
@@ -74,7 +76,11 @@ export default function Home() {
           </button>
         </nav>
       </header>
-      {location === stops.length - 1 ? (
+      {concert ? (
+        <button className="experience-link" onClick={() => setConcert(false)}>
+          <ArrowLeft /> Back to Stockholm
+        </button>
+      ) : location === stops.length - 1 ? (
         <a
           className="experience-link"
           href={linkedin}
@@ -141,6 +147,7 @@ export default function Home() {
               <button
                 onClick={() => {
                   setLocation(0);
+                  setConcert(false);
                   setTrip((n) => n + 1);
                   dialog.current.close();
                 }}

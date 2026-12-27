@@ -7,6 +7,46 @@ export const roomX = 56;
 export const threshold = roomX - 9.79;
 export const roomEnd = roomX + 11.5;
 
+function klarnaNeon() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 480;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(2, 2);
+  ctx.lineCap = ctx.lineJoin = "round";
+
+  // Single-stroke lowercase lettering, like bent neon tubing.
+  const tubes = new Path2D(
+    "M80 62 V174 M139 101 L80 140 M103 125 L143 174 " +
+      "M172 62 V174 M267 102 V174 " +
+      "M299 102 V174 M299 137 Q299 101 340 101 " +
+      "M365 174 V102 M365 133 C365 90 428 90 428 131 V174 " +
+      "M522 102 V174",
+  );
+  for (const x of [234, 489]) {
+    tubes.moveTo(x + 33, 138);
+    tubes.ellipse(x, 138, 33, 36, 0, 0, Math.PI * 2);
+  }
+  ctx.shadowColor = "#ff128d";
+  ctx.strokeStyle = "#ff58ad";
+  ctx.lineWidth = 14;
+  for (const blur of [64, 32, 12]) {
+    ctx.shadowBlur = blur;
+    ctx.stroke(tubes);
+  }
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#fff5fc";
+  ctx.lineWidth = 8;
+  ctx.stroke(tubes);
+
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  return new T.Mesh(
+    new T.PlaneGeometry(3.9, 1.56),
+    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+  );
+}
+
 export function klarnaRoom() {
   const room = new T.Group();
   room.position.set(roomX, 0, -2.5);
@@ -114,6 +154,10 @@ export function klarnaRoom() {
       }
     }
   }
+  const sign = klarnaNeon();
+  sign.position.set(-1.48, 3.15, -2.86);
+  room.add(sign);
+
   // Amber stairwell behind a partly opened paneled door.
   panel(5.34, -3.26, 1.78, 3.62, gold);
   for (let i = 0; i < 8; i++) {
