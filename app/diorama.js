@@ -132,6 +132,75 @@ export function makeWorld(scene) {
     ball(p, "#34632e", x, 0.489, z, 0.55, 0.21, 0.51);
     bouquet(p, x, 0.565, z, 0.61, 29);
   }
+  const bookingPoint = new T.Vector3();
+  function cafeMusician(seat) {
+    const guest = group(seat, 0, 0, 0.03);
+    guest.rotation.y = 1.18;
+    const coat = "#b4452c", jeans = "#263a52", skin = "#bc7952", hair = "#30201e";
+    // Bent legs and forearms are in chair-local coordinates, facing the table.
+    function limb(color, start, end, width) {
+      const a = new T.Vector3(...start), b = new T.Vector3(...end);
+      const part = tube(guest, color, 0, 0, 0, width, a.distanceTo(b), width);
+      part.position.lerpVectors(a, b, 0.5);
+      part.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.sub(a).normalize());
+    }
+    ball(guest, jeans, 0, 0.56, 0, 0.45, 0.24, 0.36);
+    ball(guest, coat, 0, 0.86, 0.065, 0.48, 0.73, 0.38).rotation.x = 0.19;
+    ball(guest, "#842f26", 0, 1.117, 0.035, 0.45, 0.214, 0.39);
+    const head = group(guest, 0, 1.304, 0.194);
+    head.rotation.x = 0.46;
+    ball(head, hair, 0, 0.012, -0.044, 0.367, 0.419, 0.354);
+    ball(head, skin, 0, -0.028, 0.041, 0.309, 0.366, 0.319);
+    ball(head, skin, 0, -0.055, 0.198, 0.054, 0.069, 0.049);
+    ball(head, "#d88a1a", 0, 0.124, -0.043, 0.395, 0.325, 0.421);
+    tube(head, "#ffb32e", 0, 0.078, -0.016, 0.409, 0.093, 0.429);
+    for (const s of [-1, 1]) {
+      ball(head, ink, s * 0.065, -0.025, 0.182, 0.028, 0.018, 0.019);
+      ball(head, hair, s * 0.139, -0.072, -0.021, 0.093, 0.284, 0.193);
+      const knee = [s * 0.14, 0.53, 0.402];
+      limb(jeans, [s * 0.109, 0.56, 0], knee, 0.194);
+      ball(guest, jeans, ...knee, 0.194, 0.194, 0.194);
+      const foot = 0.34 + s * 0.081;
+      limb(jeans, knee, [s * 0.143, 0.094, foot], 0.15);
+      ball(guest, cream, s * 0.143, 0.086, foot + 0.056, 0.175, 0.168, 0.326);
+      const elbow = [s * 0.255, 0.868, 0.207];
+      limb(coat, [s * 0.17, 1.071, 0.097], elbow, 0.161);
+      ball(guest, coat, ...elbow, 0.165, 0.165, 0.165);
+      limb(coat, elbow, [s * 0.094, 0.986, 0.436], 0.131);
+      ball(guest, skin, s * 0.069, 1.011, 0.453, 0.092, 0.114, 0.104);
+    }
+    const phone = group(guest, 0, 1.047, 0.469);
+    phone.rotation.set(0.89, 0.68, 0, "YXZ");
+    box(phone, ink, 0, 0, 0, 0.137, 0.237, 0.026);
+    const screen = box(phone, new T.MeshBasicMaterial({ color: "#abffef" }), 0, 0, -0.015, 0.115, 0.202, 0.006);
+    // Keep the lit display out of the street's weathered material.
+    screen.getWorldPosition(bookingPoint);
+    scene.attach(screen);
+    screen.castShadow = false;
+  }
+
+  function guitarCase(street) {
+    const bag = group(street, 4.26, 0.04, -2.82);
+    bag.rotation.set(-0.29, 0.21, -0.105);
+    const outline = new T.Shape();
+    outline.moveTo(0, 0);
+    outline.bezierCurveTo(0.38, 0, 0.414, 0.308, 0.255, 0.512);
+    outline.bezierCurveTo(0.173, 0.633, 0.357, 0.799, 0.132, 0.922);
+    outline.lineTo(0.11, 1.559);
+    outline.quadraticCurveTo(0, 1.652, -0.11, 1.559);
+    outline.lineTo(-0.132, 0.922);
+    outline.bezierCurveTo(-0.357, 0.799, -0.173, 0.633, -0.255, 0.512);
+    outline.bezierCurveTo(-0.414, 0.308, -0.38, 0, 0, 0);
+    const shell = new T.ExtrudeGeometry(outline, { depth: 0.168, bevelThickness: 0.034, bevelSize: 0.031, bevelSegments: 3 });
+    mesh(bag, shell, "#191f2b", 0, 0, -0.084, 1, 1, 1);
+    mesh(bag, new T.ShapeGeometry(outline), "#b88652", 0, 0, 0.12, 1, 1, 1);
+    mesh(bag, new T.ShapeGeometry(outline), "#303743", 0, 0.023, 0.123, 0.94, 0.97, 1);
+    box(bag, "#1d2531", 0, 0.323, 0.147, 0.419, 0.309, 0.058);
+    box(bag, "#9b764d", 0, 0.427, 0.18, 0.39, 0.014, 0.009);
+    box(bag, cream, 0, 1.385, 0.128, 0.114, 0.061, 0.012);
+    mesh(bag, new T.TorusGeometry(0.091, 0.017, 6, 16), ink, 0.269, 0.673, 0, 1, 1.52, 1);
+  }
+
   function facade(p, x, color, shop) {
     const house = group(p, x, 0, -3.55);
     const trim = shop ? "#fbe2ba" : "#f5d7a8";
@@ -284,6 +353,7 @@ export function makeWorld(scene) {
         ball(house, "#c57530", a - 0.18, 0.893, 1.176, 0.18, 0.066, 0.18);
         for (const side of [-1, 1]) {
           const seat = group(house, a + side * 0.63, 0, 1.05);
+          if (a > 0 && side === -1) cafeMusician(seat);
           box(seat, "#bb7134", 0, 0.43, 0, 0.42, 0.09, 0.48);
           box(seat, "#c68335", side * 0.19, 0.72, 0, 0.07, 0.53, 0.48);
           for (const leg of [-1, 1])
@@ -314,9 +384,10 @@ export function makeWorld(scene) {
     );
   box(street, "#1a4266", -2.66, 2.86, -3.18, 1.7, 0.34, 0.1);
   sign(street, "SKEPPSBRON", white, -2.66, 2.86, -3.12, 1.5, 0.255);
-  // Parked city bicycles against the shopfronts.
-  for (const x of [-2.18, 4.4]) {
-    const bike = group(street, x, 0, -2.86);
+  guitarCase(street);
+  // Parked bicycle on the opposite side of the café.
+  {
+    const bike = group(street, -2.18, 0, -2.86);
     for (const s of [-1, 1]) {
       mesh(
         bike,
@@ -978,5 +1049,5 @@ export function makeWorld(scene) {
     cord.scale.y = to.distanceTo(from);
     cord.quaternion.setFromUnitVectors(up, to.sub(from).normalize());
   }
-  return { player, dog, boat, handlers, pose, advanceTraffic };
+  return { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint };
 }

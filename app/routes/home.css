@@ -193,6 +193,51 @@
 .playfield.concert {
   cursor: default;
 }
+.journey .booking-alert {
+  position: absolute;
+  translate: 0 -100%;
+  width: 176px;
+  min-height: 50px;
+  gap: 8px;
+  border-radius: 15px;
+  background: #f4fff9;
+  color: #102921;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px #8fffd4, 0 0 18px #44ffc4, 0 5px 10px #142c3044;
+}
+.booking-alert small {
+  display: block;
+  color: #23785b;
+  font-size: 11px;
+}
+.journey .booking-alert svg {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #16b76a;
+  fill: white;
+  stroke: white;
+}
+.booking-alert::after {
+  content: "";
+  position: absolute;
+  left: var(--tail);
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  translate: -50%;
+  rotate: 45deg;
+  box-shadow: 2px 2px #8fffd4;
+}
+.journey .booking-alert:is(:hover, :focus-visible) {
+  background: #ceffed;
+  box-shadow: 0 0 0 2px white, 0 0 26px #44ffc4;
+}
 .journey .boat-banana {
   position: absolute;
   translate: -42% -85%;
@@ -238,6 +283,8 @@
   background: #fff7b0;
   box-shadow: 0 0 18px #ffef53;
 }
+.journey .booking-alert[hidden],
+.journey .concert .booking-alert,
 .journey .ramp-crew[hidden],
 .journey .concert .ramp-crew,
 .journey .concert .boat-banana,

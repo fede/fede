@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, House, Music, Music2, Plane, PlaneLanding } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, House, MessageCircle, Music, Music2, Plane, PlaneLanding } from "lucide-react";
 import { timer } from "d3-timer";
 import * as T from "three";
 import { makeWorld } from "./diorama";
@@ -64,7 +64,9 @@ function walk(root, onTravel, onVisit, onReady) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   scene.add(sun, sun.target, new T.HemisphereLight("#e0ecff", "#cebcae", 1.53));
-  const { player, dog, boat, handlers, pose, advanceTraffic } = makeWorld(scene);
+  const { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint } = makeWorld(scene);
+  const booking = root.querySelector(".booking-alert");
+  const bookingScreen = new T.Vector3();
   const crew = root.querySelector(".ramp-crew");
   const crewPoint = new T.Vector3();
   const banana = root.querySelector(".boat-banana");
@@ -204,8 +206,10 @@ function walk(root, onTravel, onVisit, onReady) {
   }
   function project(v, element, padding) {
     const point = v.clone().project(camera);
-    element.style.left = `${clamp(((point.x + 1) * w) / 2, padding, w - padding)}px`;
+    const left = clamp(((point.x + 1) * w) / 2, padding, w - padding);
+    element.style.left = `${left}px`;
     element.style.top = `${clamp(((1 - point.y) * h) / 2, 145, h - 100)}px`;
+    return left;
   }
   function turn(model, angle, f) {
     const delta = angle - model.rotation.y;
@@ -353,6 +357,17 @@ function walk(root, onTravel, onVisit, onReady) {
       crew.hidden = true;
     }
     // Anchor the bottom of the peel to the cabin roof in boat coordinates.
+    const welcomeX = project(pos.clone().add(new T.Vector3(0, 2.34, 0)), greeting, Math.min(144, w / 2));
+    bookingScreen.copy(bookingPoint).project(camera);
+    const phoneX = (1 + bookingScreen.x) * w / 2;
+    const left = clamp(phoneX - 50, 8, w - 184);
+    booking.hidden = stop !== 0 || phoneX < 12 || phoneX > w - 12 ||
+      (!greeting.hidden && left < welcomeX + 144);
+    if (!booking.hidden) {
+      booking.style.left = `${left}px`;
+      booking.style.top = `${(1 - bookingScreen.y) * h / 2 - 0.83 * h * camera.zoom / (2 * camera.top)}px`;
+      booking.style.setProperty("--tail", `${clamp(phoneX - left, 16, 160)}px`);
+    }
     bananaPoint.set(0.1, 1.12, 0);
     boat.localToWorld(bananaPoint).project(camera);
     banana.hidden = stop !== 0 || Math.abs(bananaPoint.x) > 1.15;
@@ -376,7 +391,6 @@ function walk(root, onTravel, onVisit, onReady) {
     next.hidden = stop === 0 || stop === stops.length - 1 || auto;
     if (!next.hidden) project(new T.Vector3(pos.x + 6, 0.05, 2.1), next, 98);
     project(exit, destination, 90);
-    project(pos.clone().add(new T.Vector3(0, 2.34, 0)), greeting, Math.min(144, w / 2));
     ring.visible = !!target && !auto;
     if (ring.visible)
       ring.position.set(
@@ -444,6 +458,17 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
         <strong>Hej, welcome!</strong>
         Walk around and click or tap the glowing objects to explore.
       </div>
+      <a
+        className="booking-alert"
+        href="https://scen.live/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="you just got booked! Visit scen.live (opens in a new tab)"
+        hidden
+      >
+        <MessageCircle aria-hidden="true" />
+        <span><small>scen.live</small>you just got booked!</span>
+      </a>
       <a
         className="scrum-notes"
         href="https://scrum.fede.nu/"
