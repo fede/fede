@@ -72,6 +72,7 @@ function walk(root, onTravel, onVisit, onReady) {
   const crewPoint = new T.Vector3();
   const banana = root.querySelector(".boat-banana");
   const stickies = root.querySelector(".scrum-notes");
+  const tarot = root.querySelector(".tarot-window");
   const wallCorner = new T.Vector3();
   const wallAcross = new T.Vector3();
   const wallDown = new T.Vector3();
@@ -116,10 +117,12 @@ function walk(root, onTravel, onVisit, onReady) {
   resize.observe(root);
   const pressed = new Set();
   const pos = player.position;
+  // Leave a sliver of the tarot window in view on portrait screens.
+  if (root.clientWidth < root.clientHeight) pos.x = -1.75;
   player.rotation.y = 1.08;
   dog.rotation.y = 1.08;
   const dogOffset = new T.Vector3(0.6, 0, 0.8);
-  dog.position.copy(dogOffset).applyQuaternion(player.quaternion);
+  dog.position.copy(dogOffset).applyQuaternion(player.quaternion).add(pos);
   let target = null,
     stop = 0,
     auto = false,
@@ -198,7 +201,7 @@ function walk(root, onTravel, onVisit, onReady) {
   window.addEventListener("keyup", key);
   window.addEventListener("blur", clear);
   function constrain(v) {
-    v.x = clamp(v.x, -8, plazaX + 4.7);
+    v.x = clamp(v.x, -12, plazaX + 4.7);
     v.z = clamp(
       v.z,
       v.x >= cityStart ? 0 : inRoom(v.x) ? -0.06 : -1.45,
@@ -211,6 +214,24 @@ function walk(root, onTravel, onVisit, onReady) {
     element.style.left = `${left}px`;
     element.style.top = `${clamp(((1 - point.y) * h) / 2, 145, h - 100)}px`;
     return left;
+  }
+  // Both storefront links use 100 CSS pixels per world unit.
+  function placeOnWall(link, x, y, z, width, height, side = false) {
+    wallCorner.set(x, y, z).project(camera);
+    wallAcross.set(side ? x : x + width, y, side ? z - width : z).project(camera);
+    link.hidden = wallCorner.x > 1 || wallAcross.x < -1;
+    if (link.hidden) return;
+    wallAcross.sub(wallCorner);
+    wallDown.set(x, y - height, z).project(camera).sub(wallCorner);
+    const matrix = [
+      wallAcross.x * w / (200 * width),
+      -wallAcross.y * h / (200 * width),
+      wallDown.x * w / (200 * height),
+      -wallDown.y * h / (200 * height),
+      (1 + wallCorner.x) * w / 2,
+      (1 - wallCorner.y) * h / 2,
+    ];
+    link.style.transform = `matrix(${matrix.join(",")})`;
   }
   function turn(model, angle, f) {
     const delta = angle - model.rotation.y;
@@ -331,21 +352,11 @@ function walk(root, onTravel, onVisit, onReady) {
       );
     camera.lookAt(focus);
     camera.updateMatrixWorld();
-    // Project the side wall's -Z and -Y axes so the notes sit flush with it.
-    wallCorner.set(10, 2.35, -3.68).project(camera);
-    stickies.hidden = pos.x > 22 || wallCorner.x > 1 || wallCorner.x < -1.5;
-    if (!stickies.hidden) {
-      wallAcross.set(10, 2.35, -5.84).project(camera).sub(wallCorner);
-      wallDown.set(10, 0.91, -3.68).project(camera).sub(wallCorner);
-      const matrix = [
-        (wallAcross.x * w) / 2 / 216,
-        (-wallAcross.y * h) / 2 / 216,
-        (wallDown.x * w) / 2 / 144,
-        (-wallDown.y * h) / 2 / 144,
-        ((1 + wallCorner.x) * w) / 2,
-        ((1 - wallCorner.y) * h) / 2,
-      ];
-      stickies.style.transform = `matrix(${matrix.join(",")})`;
+    if (pos.x <= 22) {
+      placeOnWall(stickies, 10, 2.35, -3.68, 2.16, 1.44, true);
+      placeOnWall(tarot, -11.92, 2.7, -3.19, 3.4, 2.2);
+    } else {
+      stickies.hidden = tarot.hidden = true;
     }
     const handler = stop === 1 ? handlers[0] : stop === 3 ? handlers[1] : null;
     if (handler) {
@@ -469,6 +480,16 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
       >
         <MessageCircle aria-hidden="true" />
         <span><small>scen.live</small>you just got booked!</span>
+      </a>
+      <a
+        className="tarot-window"
+        href={projects.bullTarot.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit Bull Tarot (opens in a new tab)"
+        hidden
+      >
+        <img src="/bull-tarot.svg" width="340" height="220" alt="" />
       </a>
       <a
         className="scrum-notes"

@@ -201,7 +201,27 @@ export function makeWorld(scene) {
     mesh(bag, new T.TorusGeometry(0.091, 0.017, 6, 16), ink, 0.269, 0.673, 0, 1, 1.52, 1);
   }
 
-  function facade(p, x, color, shop) {
+  function tarotShop(house) {
+    const plum = "#352042", brass = "#e4ad61";
+    box(house, plum, 0, 1.62, 0.14, 5.4, 3.24, 0.28);
+    for (const x of [-2.56, -1, 2.56]) {
+      box(house, "#593760", x, 1.5, 0.33, 0.18, 3, 0.2);
+      for (const y of [0.22, 2.82])
+        box(house, brass, x, y, 0.34, 0.25, 0.09, 0.24);
+    }
+    box(house, brass, -1.78, 1.41, 0.3, 1.27, 2.64, 0.05);
+    box(house, "#522967", -1.78, 1.41, 0.34, 1.2, 2.59, 0.05);
+    box(house, "#221433", -1.78, 1.91, 0.38, 0.96, 1.32, 0.05);
+    sign(house, "☽", "#ffd784", -1.78, 1.91, 0.42, 0.95, 0.8);
+    ball(house, brass, -1.35, 1.1, 0.45, 0.14, 0.14, 0.14);
+    box(house, "#806879", -1.78, 0.08, 0.48, 1.48, 0.16, 0.74);
+    box(house, brass, 0.78, 1.6, 0.31, 3.48, 2.28, 0.08);
+    box(house, plum, 0.78, 0.44, 0.41, 3.58, 0.1, 0.42);
+    box(house, brass, 0, 2.89, 0.36, 5.5, 0.07, 0.34);
+    box(house, plum, 0, 3.18, 0.36, 5.5, 0.52, 0.34);
+    sign(house, "✦   B U L L   T A R O T   ✦", "#ffdc94", 0, 3.18, 0.54, 3.86, 0.4);
+  }
+  function facade(p, x, color, shop, tarot = false) {
     const house = group(p, x, 0, -3.55);
     const trim = shop ? "#fbe2ba" : "#f5d7a8";
     box(house, color, 0, 4, -2.6, 5.99, 8, 5.2);
@@ -217,7 +237,7 @@ export function makeWorld(scene) {
       box(house, "#ead1a8", -2.85, i * 0.5 + 0.23, 0.035, 0.28, 0.46, 0.11);
     for (const y of [1.71, 4.91, 7.32])
       for (const a of [-1.87, 0, 1.87]) {
-        if (y < 2 && a === 0) continue;
+        if (y < 2 && (a === 0 || tarot)) continue;
         box(house, cream, a, y, 0.065, 1.28, 1.99, 0.15);
         box(
           house,
@@ -263,6 +283,7 @@ export function makeWorld(scene) {
           box(house, cream, a, y + b, 0.21, 1.1, 0.058, 0.06);
         box(house, "#fff6df", a, y - 1, 0.14, 1.47, 0.11, 0.4);
       }
+    if (tarot) return tarotShop(house);
     box(house, cream, 0, 1.39, 0.13, 1.54, 2.78, 0.24);
     box(house, green, 0, 1.36, 0.28, 1.27, 2.54, 0.1);
     for (const side of [-1, 1]) {
@@ -375,13 +396,12 @@ export function makeWorld(scene) {
     }
   }
   const street = group(scene);
-  for (let i = -3; i <= 1; i++)
-    facade(
-      street,
-      i * 6 + 1,
-      ["#cf7053", "#e8ba66", "#ab4735", "#e9a23e", "#ca7250"][i + 3],
-      i === 0,
-    );
+  facade(street, -23, "#cf7053");
+  facade(street, -17, "#e8ba66");
+  facade(street, -5, "#ab4735");
+  facade(street, 1, "#e9a23e", true);
+  facade(street, 7, "#ca7250");
+  facade(street, -11, "#a36379", false, true);
   box(street, "#1a4266", -2.66, 2.86, -3.18, 1.7, 0.34, 0.1);
   sign(street, "SKEPPSBRON", white, -2.66, 2.86, -3.12, 1.5, 0.255);
   guitarCase(street);
@@ -422,7 +442,7 @@ export function makeWorld(scene) {
   }
   paving(scene, random);
   box(street, "#9d8b7a", -3, -0.21, 0, 32, 0.35, 7.3);
-  box(street, "#b4ae9e", -4, -0.4, -11, 32, 0.7, 16);
+  box(street, "#b4ae9e", -7, -0.4, -11, 38, 0.7, 16);
   for (const side of [-1, 1])
     for (let i = -18; i < 13; i++) {
       box(street, "#b2a495", i * 0.92, 0.012, side * 1.95, 0.907, 0.034, 0.23);

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="340" height="220" viewBox="0 0 340 220">
+  <defs>
+    <radialGradient id="room">
+      <stop stop-color="#a236db"/><stop offset=".62" stop-color="#401365"/><stop offset="1" stop-color="#100927"/>
+    </radialGradient>
+    <linearGradient id="velvet">
+      <stop stop-color="#240b36"/><stop offset=".42" stop-color="#80217a"/><stop offset=".68" stop-color="#360f51"/><stop offset="1" stop-color="#b34296"/>
+    </linearGradient>
+    <filter id="halo" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <path id="star" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+    <g id="side">
+      <path fill="url(#velvet)" d="M0 0H95Q74 83 24 119L49 220H0Z"/>
+      <path stroke="#290e3c" stroke-width="6" fill="none" d="M30 0Q31 73 16 116L21 220M65 0Q51 82 18 118L40 220"/>
+      <path stroke="#ffba71" stroke-width="5" d="M0 114L28 119"/>
+      <path stroke="#c691ef" d="M87 0V54M57 94V122"/>
+      <use xlink:href="#star" x="87" y="56"/><use xlink:href="#star" x="57" y="125"/>
+      <use xlink:href="#star" x="78" y="158"/>
+      <g transform="translate(65 200)">
+        <rect x="-6" y="-29" width="12" height="29" fill="#efb78a"/>
+        <circle cy="-36" r="12" fill="#ff6d28" filter="url(#halo)"/>
+        <path fill="#fffacb" d="M0-48Q-10-29 0-29Q8-29 0-48"/>
+      </g>
+    </g>
+    <g id="terrier" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M128 165Q131 146 116 121Q104 99 119 76Q109 50 117 20Q140 32 149 62L157 61Q162 37 184 22Q191 46 183 67C211 78 241 113 247 129Q246 145 225 150Q213 161 181 143L172 165Q149 174 128 165Z"/>
+      <path d="M126 41L134 63M175 43L170 60M184 91L198 97L187 99ZM247 129L228 125Q227 134 238 139M220 143Q204 145 192 132"/>
+    </g>
+  </defs>
+  <rect width="340" height="220" fill="url(#room)"/>
+  <g fill="#ffda90">
+    <use xlink:href="#side"/><use xlink:href="#side" transform="translate(340) scale(-1 1)"/>
+    <path d="M226 26A17 17 0 1 0 248 48A20 20 0 0 1 226 26"/>
+    <use xlink:href="#star" x="99" y="98"/><use xlink:href="#star" x="239" y="83"/>
+  </g>
+  <use xlink:href="#terrier" stroke="#ff29ce" stroke-width="16" filter="url(#halo)"/>
+  <use xlink:href="#terrier" stroke="#ff56e0" stroke-width="8"/>
+  <use xlink:href="#terrier" stroke="#fff5fe" stroke-width="3.8"/>
+  <path fill="#180c2d" d="M0 199H340V220H0Z"/>
+  <g fill="#291443" stroke="#ffcf81" stroke-width="1.5">
+    <g id="card"><rect x="160" y="177" width="20" height="31" rx="2"/><use xlink:href="#star" x="170" y="192" fill="#ffcf81"/></g>
+    <use xlink:href="#card" transform="translate(-27 2) rotate(-12 170 192)"/>
+    <use xlink:href="#card" transform="translate(27 2) rotate(12 170 192)"/>
+  </g>
+</svg>

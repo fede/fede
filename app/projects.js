@@ -1,4 +1,8 @@
 export const projects = {
+  bullTarot: {
+    href: "https://bulltarot.com/",
+    description: "Tarot readings with a pack of bull terriers.",
+  },
   gorillas: {
     href: "https://gorillabas.com/",
     description: "The classic QBasic game, reimagined for the web.",

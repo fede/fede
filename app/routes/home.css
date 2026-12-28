@@ -88,11 +88,22 @@
 .playfield {
   cursor: crosshair;
 }
+.journey .tarot-window:not([hidden]),
 .journey .scrum-notes:not([hidden]) {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: top left;
+}
+.journey .tarot-window {
+  width: 340px;
+  height: 220px;
+  transition: filter 180ms;
+}
+.journey .tarot-window:is(:hover, :focus-visible) {
+  filter: brightness(1.35) drop-shadow(0 0 12px #c759ff);
+}
+.journey .scrum-notes:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(3, 60px);
   grid-template-rows: repeat(2, 60px);
@@ -101,6 +112,8 @@
   width: 216px;
   height: 144px;
 }
+.journey .tarot-window[hidden],
+.journey .concert .tarot-window:not([hidden]),
 .journey .scrum-notes[hidden],
 .journey .concert .scrum-notes:not([hidden]) {
   display: none;
