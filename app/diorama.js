@@ -664,7 +664,7 @@ export function makeWorld(scene) {
     denim = shirt(),
     pants = "#90764f";
   // Lathed cross-sections let the clothes taper and fold at the joints.
-  function form(p, color, x, y, z, depth, profile, opening = 0) {
+  function form(p, color, x, y, z, depth, profile, opening = 0, plaidWidth = 1.25) {
     const g = new T.LatheGeometry(
       profile.map(([height, r]) => new T.Vector2(r, height)),
       24, opening, 2 * (Math.PI - opening),
@@ -675,7 +675,7 @@ export function makeWorld(scene) {
       const [, , offset = 0] = profile[i % profile.length];
       position.setZ(i, position.getZ(i) + offset);
       if (color === denim)
-        uv.setXY(i, uv.getX(i) * (opening ? 3 : 1.25), position.getY(i) * 2.35);
+        uv.setXY(i, uv.getX(i) * plaidWidth, position.getY(i) * 2.35);
     }
     if (profile.some((row) => row.length > 2)) g.computeVertexNormals();
     return mesh(p, g, color, x, y, z, 1, 1, depth);
@@ -688,10 +688,19 @@ export function makeWorld(scene) {
     [-0.089, 0.245], [-0.076, 0.25], [0.019, 0.237], [0.125, 0.222],
     [0.18, 0.213], [0.34, 0.226], [0.49, 0.249], [0.555, 0.251],
     [0.609, 0.213], [0.664, 0.106],
-  ], 0.255);
+  ], 0.255, 3);
   ball(torso, metal, 0, 0.29, -0.208, 0.455, 0.675, 0.29);
   ball(torso, "#29323a", 0, 0.18, -0.319, 0.362, 0.336, 0.109);
-  tube(torso, skin, 0, 0.682, 0, 0.2, 0.21, 0.2);
+  form(torso, skin, 0, 0, 0, 1, [
+    [0.58, 0.1], [0.704, 0.098], [0.765, 0.085, 0.014], [0.802, 0.078, 0.032],
+  ]);
+  // The folded collar rises at the nape and slopes down into the lapels.
+  const jacketCollar = form(torso, denim, 0, 0.684, -0.009, 0.96, [
+    [-0.066, 0.144], [-0.061, 0.157], [-0.048, 0.155],
+    [0.033, 0.123], [0.043, 0.117], [0.044, 0.107],
+    [0.031, 0.103], [-0.053, 0.107],
+  ], 0.54, 1.48);
+  jacketCollar.rotation.x = 0.35;
   for (const s of [-1, 1]) {
     const strap = group(torso, s * 0.184, 0.47, 0);
     ball(strap, "#21272a", 0, 0.098, 0, 0.066, 0.19, 0.322);
