@@ -40,7 +40,7 @@ const keys = {
 };
 const clamp = T.MathUtils.clamp;
 const ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
-function walk(root, onTravel, onVisit) {
+function walk(root, onTravel, onVisit, onReady) {
   const renderer = new T.WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
   root.prepend(canvas);
@@ -64,8 +64,14 @@ function walk(root, onTravel, onVisit) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   scene.add(sun, sun.target, new T.HemisphereLight("#e0ecff", "#cebcae", 1.53));
-  const { player, dog, boat, pose } = makeWorld(scene);
+  const { player, dog, boat, handlers, pose } = makeWorld(scene);
+  const crew = root.querySelector(".ramp-crew");
+  const crewPoint = new T.Vector3();
   const banana = root.querySelector(".boat-banana");
+  const stickies = root.querySelector(".scrum-notes");
+  const wallCorner = new T.Vector3();
+  const wallAcross = new T.Vector3();
+  const wallDown = new T.Vector3();
   const bananaPoint = new T.Vector3();
   const destination = root.querySelector(".destination");
   const next = root.querySelector(".next-stop");
@@ -109,7 +115,8 @@ function walk(root, onTravel, onVisit) {
   const pos = player.position;
   player.rotation.y = 1.08;
   dog.rotation.y = 1.08;
-  dog.position.set(1.26, 0, 0.32);
+  const dogOffset = new T.Vector3(0.6, 0, 0.8);
+  dog.position.copy(dogOffset).applyQuaternion(player.quaternion);
   let target = null,
     stop = 0,
     auto = false,
@@ -203,6 +210,7 @@ function walk(root, onTravel, onVisit) {
     const delta = angle - model.rotation.y;
     model.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * f;
   }
+  let firstFrame = true;
   const loop = timer(() => {
     if (!w) return;
     const ms = performance.now();
@@ -253,15 +261,7 @@ function walk(root, onTravel, onVisit) {
     }
     pace += ((moving ? 1 : 0) - pace) * (1 - Math.exp(-15 * dt));
     const angle = player.rotation.y;
-    const companion = pos
-      .clone()
-      .add(
-        new T.Vector3(
-          Math.sin(angle) * 0.87 + Math.cos(angle) * 0.92,
-          0,
-          Math.cos(angle) * 0.87 - Math.sin(angle) * 0.92,
-        ),
-      );
+    const companion = dogOffset.clone().applyQuaternion(player.quaternion).add(pos);
     companion.z = clamp(
       companion.z,
       companion.x >= cityStart ? -0.39 : inRoom(companion.x) ? -0.05 : -1.86,
@@ -293,7 +293,7 @@ function walk(root, onTravel, onVisit) {
       1.02,
       entry,
     );
-    const zoom = T.MathUtils.lerp(baseZoom, (camera.top * 2) / 16.9, arrival);
+    const zoom = T.MathUtils.lerp(baseZoom, (camera.top * 2) / 20.4, arrival);
     if (camera.zoom !== zoom) {
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
@@ -308,7 +308,7 @@ function walk(root, onTravel, onVisit) {
         ),
       );
     focus.lerp(new T.Vector3(pos.x + 0.45, 1.22, -2.03 + pos.z * 0.32), entry);
-    focus.lerp(new T.Vector3(pos.x + 0.4, 2.4, -2.55), arrival);
+    focus.lerp(new T.Vector3(pos.x + 0.4, 2.4, -1.5), arrival);
     focus.x -= (1 - reveal) * clamp(5.45 - camera.right, 0, 2.45);
     camera.position
       .copy(focus)
@@ -321,6 +321,32 @@ function walk(root, onTravel, onVisit) {
       );
     camera.lookAt(focus);
     camera.updateMatrixWorld();
+    // Project the side wall's -Z and -Y axes so the notes sit flush with it.
+    wallCorner.set(10, 2.35, -3.68).project(camera);
+    stickies.hidden = pos.x > 22 || wallCorner.x > 1 || wallCorner.x < -1.5;
+    if (!stickies.hidden) {
+      wallAcross.set(10, 2.35, -5.84).project(camera).sub(wallCorner);
+      wallDown.set(10, 0.91, -3.68).project(camera).sub(wallCorner);
+      const matrix = [
+        (wallAcross.x * w) / 2 / 216,
+        (-wallAcross.y * h) / 2 / 216,
+        (wallDown.x * w) / 2 / 144,
+        (-wallDown.y * h) / 2 / 144,
+        ((1 + wallCorner.x) * w) / 2,
+        ((1 - wallCorner.y) * h) / 2,
+      ];
+      stickies.style.transform = `matrix(${matrix.join(",")})`;
+    }
+    const handler = stop === 1 ? handlers[0] : stop === 3 ? handlers[1] : null;
+    if (handler) {
+      crewPoint.copy(handler.worker.position).setY(2.55).project(camera);
+      crew.hidden = Math.abs(crewPoint.x) > 1.1 || Math.abs(crewPoint.y) > 1.1;
+      crew.style.left = `${(1 + crewPoint.x) * 50}%`;
+      crew.style.top = `${(1 - crewPoint.y) * 50}%`;
+      crew.style.fontSize = `${h * camera.zoom / (2 * camera.top)}px`;
+    } else {
+      crew.hidden = true;
+    }
     // Anchor the bottom of the peel to the cabin roof in boat coordinates.
     bananaPoint.set(0.1, 1.12, 0);
     boat.localToWorld(bananaPoint).project(camera);
@@ -345,7 +371,7 @@ function walk(root, onTravel, onVisit) {
     next.hidden = stop === 0 || stop === stops.length - 1 || auto;
     if (!next.hidden) project(new T.Vector3(pos.x + 6, 0.05, 2.1), next, 98);
     project(exit, destination, 90);
-    project(pos.clone().add(new T.Vector3(0, 2.34, 0)), greeting, 45);
+    project(pos.clone().add(new T.Vector3(0, 2.34, 0)), greeting, Math.min(144, w / 2));
     ring.visible = !!target && !auto;
     if (ring.visible)
       ring.position.set(
@@ -368,6 +394,10 @@ function walk(root, onTravel, onVisit) {
       distances.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    if (firstFrame) {
+      firstFrame = false;
+      onReady(true);
+    }
   });
   return () => {
     loop.stop();
@@ -391,9 +421,12 @@ function walk(root, onTravel, onVisit) {
   };
 }
 
-export default function Walk({ location, onTravel, concert, onVisit }) {
+export default function Walk({ location, onTravel, concert, onVisit, onReady }) {
   const root = useRef(null);
-  useEffect(() => walk(root.current, onTravel, onVisit), [onTravel, onVisit]);
+  useEffect(
+    () => walk(root.current, onTravel, onVisit, onReady),
+    [onTravel, onVisit, onReady],
+  );
   const back = stops[location - 1];
   const forward = stops[location + 1];
   return (
@@ -402,7 +435,30 @@ export default function Walk({ location, onTravel, concert, onVisit }) {
       ref={root}
       aria-label="Walk with Fede and his dog"
     >
-      <div className="greeting">Hej!</div>
+      <div className="greeting welcome">
+        <strong>Hej, welcome!</strong>
+        Walk around and click or tap the glowing objects to explore.
+      </div>
+      <a
+        className="scrum-notes"
+        href="https://scrum.fede.nu/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit Scrum (opens in a new tab)"
+        hidden
+      >
+        <span /><span /><span /><span /><span /><span />
+      </a>
+      <a
+        className="ramp-crew"
+        href="https://rampcrew.party/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Hi! Visit Ramp Crew (opens in a new tab)"
+        hidden
+      >
+        <span className="greeting">Hi!</span>
+      </a>
       {location === 1 && (
         <a
           className="arlanda-sign"

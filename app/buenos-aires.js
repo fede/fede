@@ -1,9 +1,14 @@
 import * as T from "three";
 
-export const plazaX = 121;
+export const plazaX = 123;
 export const cityStart = 108;
 
-// The walk crosses Plaza de la República, with traffic on either side of the island.
+// The lane markings and taxis share the same circular layout.
+const centerZ = -3.5;
+const curb = 9.8;
+const laneWidth = 1.9;
+const outer = curb + 2 * laneWidth;
+
 export function buenosAires(
   scene,
   { group, box, tube, mesh, sign, bake, random },
@@ -14,14 +19,30 @@ export function buenosAires(
     glass = "#344e62",
     iron = "#303745",
     grass = "#6e9f47";
-  box(city, "#55575a", 10, -0.128, 0, 46, 0.24, 70);
-  for (let j = -6; j <= 6; j++) {
-    for (let i = -21; i <= 16; i++)
-      box(city, limestone, j * 2.45, 0.003, i * 1.43, 0.052, 0.01, 0.74);
+  box(city, stone, 9, -0.12, 0, 48, 0.24, 70);
+  function ring(inner, radius, height, color) {
+    const road = new T.RingGeometry(inner, radius, 160).rotateX(-Math.PI / 2);
+    mesh(city, road, color, 0, height, centerZ, 1, 1, 1);
   }
-  for (const z of [-0.89, 4.52]) {
-    for (let j = -25; j < 44; j++)
-      box(city, limestone, j * 0.527, 0.013, z, 0.26, 0.014, 1.44);
+  ring(curb, outer, 0.015, "#55575a");
+  ring(curb, curb + 0.09, 0.025, limestone);
+  ring(outer - 0.09, outer, 0.025, limestone);
+  tube(city, stone, 0, 0.027, centerZ, curb * 2, 0.054, curb * 2);
+  const divider = curb + laneWidth;
+  for (let i = 0; i < 56; i++) {
+    const a = (i * Math.PI) / 28;
+    const z = centerZ + divider * Math.sin(a);
+    if (Math.abs(z - 1.5) < 1.45) continue;
+    box(city, limestone, divider * Math.cos(a), 0.025, z, 0.068, 0.01, 0.67).rotation.y = -a;
+  }
+  // Zebra crossings follow the walk across both sides of the roundabout.
+  for (const side of [-1, 1]) {
+    for (let i = -2; i <= 2; i++) {
+      const z = 1.5 + i * 0.42;
+      const innerX = Math.sqrt(curb ** 2 - (z - centerZ) ** 2);
+      const outerX = Math.sqrt(outer ** 2 - (z - centerZ) ** 2);
+      box(city, limestone, side * (innerX + outerX) / 2, 0.028, z, outerX - innerX - 0.52, 0.012, 0.22);
+    }
   }
   box(city, stone, 0, 0.029, 1.6, 11.2, 0.062, 5.6);
   for (let i = -8; i <= 8; i++)
@@ -37,15 +58,12 @@ export function buenosAires(
         0.601,
       );
     }
-  box(city, limestone, 0, 0.075, -7, 11.2, 0.17, 11.6);
-  box(city, grass, 0, 0.156, -7, 10.9, 0.054, 11.3);
+  box(city, limestone, 0, 0.075, -6.25, 11.2, 0.17, 10.1);
+  box(city, grass, 0, 0.156, -6.25, 10.9, 0.054, 9.8);
   for (const s of [-1, 1]) {
-    box(city, stone, s * 3.18, 0.204, -7, 0.85, 0.063, 11.36);
-    for (let j = 0; j < 7; j++)
+    box(city, stone, s * 3.18, 0.204, -6.25, 0.85, 0.063, 9.86);
+    for (let j = 0; j < 6; j++)
       box(city, "#366d36", s * 4.76, 0.362, -2.3 - j * 1.51, 0.73, 0.43, 1.13);
-    box(city, "#b35341", s * 10, 0.007, -8, 1.92, 0.017, 16.8);
-    for (const x of [9.04, 10.98])
-      box(city, limestone, s * x, 0.025, -8, 0.052, 0.013, 16.66);
   }
   // Tapered shaft, four high observation openings and the pyramidal cap.
   const monument = group(city, 0, 0, -4.72);
@@ -78,7 +96,7 @@ export function buenosAires(
   }
   for (let i = 0; i < 14; i++) {
     const x = -12 + i * 3.35,
-      z = -16 - random() * 2,
+      z = centerZ - outer - 3.5 - random() * 2,
       h = 4.5 + random() * 9;
     const building = group(city, x, 0, z);
     const facade = ["#edcfaf", "#ba8e78", "#d5cabb", "#b7b1a6", "#ead8c2"][
@@ -117,8 +135,8 @@ export function buenosAires(
         0.07,
         0.189,
       ).rotation.x = Math.PI / 2;
-    for (const z of [-6.95, -10.5, 4.52]) {
-      const x = s * (z > 0 ? 6.12 : 4.46);
+    for (const z of [-6.95, -10.5, 3.95]) {
+      const x = s * (z > 0 ? 5.17 : 4.46);
       tube(city, "#6c432d", x, 1.16, z, 0.183, 2.32, 0.183);
       const foliage = new T.IcosahedronGeometry(0.5, 1);
       for (let i = 0; i < 62; i++) {
@@ -144,10 +162,9 @@ export function buenosAires(
   bake(city);
 
   const taxis = [];
-  for (let i = 0; i < 6; i++) {
-    const side = i % 2 ? 1 : -1;
-    const car = group(scene, plazaX + side * (i < 4 ? 6.51 : 8.11), 0.055, 0);
-    car.rotation.y = side > 0 ? Math.PI : 0;
+  const taxiCount = 10;
+  for (let i = 0; i < taxiCount; i++) {
+    const car = group(scene, 0, 0.055, 0);
     box(car, "#1b1d23", 0, 0.31, 0, 1.12, 0.448, 2.54);
     box(car, glass, 0, 0.652, -0.12, 0.97, 0.376, 1.482);
     box(car, "#ffbc19", 0, 0.87, -0.12, 1.03, 0.122, 1.534);
@@ -172,8 +189,12 @@ export function buenosAires(
   }
   return (time) =>
     taxis.forEach((taxi, i) => {
-      const sign = i % 2 ? -1 : 1;
-      taxi.position.z =
-        sign * (((time * (i < 4 ? 2.4 : 3.1) + i * 7 + 8) % 30) - 15);
+      const lane = i % 2;
+      const radius = curb + (lane + 0.5) * laneWidth;
+      const speed = lane ? 3.1 : 2.4;
+      const angle = (time * speed) / radius + (i * 2 * Math.PI) / taxiCount;
+      taxi.position.x = plazaX + radius * Math.cos(angle);
+      taxi.position.z = centerZ + radius * Math.sin(angle);
+      taxi.rotation.y = -angle;
     });
 }

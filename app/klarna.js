@@ -91,7 +91,7 @@ export function klarnaRoom() {
   function arch(mat, x, y, z, r, stroke) {
     add(mat, new T.TorusGeometry(r, stroke, 10, 52, Math.PI), x, y, z);
   }
-  function panel(x, z, width, h, color) {
+  function panel(x, z, width, h, color, recess = 0) {
     const r = width / 2;
     const path = new T.Shape();
     path.moveTo(-r, 0);
@@ -99,7 +99,7 @@ export function klarnaRoom() {
     path.lineTo(r, h);
     path.absarc(0, h, r, 0, Math.PI, false);
     path.lineTo(-r, 0);
-    add(color, new T.ShapeGeometry(path, 32), x, 0, z);
+    add(color, new T.ShapeGeometry(path, 32), x, 0, z - recess);
     for (const [m, t, depth] of [
       [wine, 0.057, 0.02],
       [brass, 0.013, 0.078],
@@ -109,6 +109,10 @@ export function klarnaRoom() {
     }
   }
   // Rippling velvet backdrop and upholstered folding screens.
+  const doorX = 5.34;
+  const wallZ = -3.13;
+  const recess = 1.84;
+  const curtainX = 0.855;
   const curtain = new T.PlaneGeometry(roomEnd - threshold, 16, 560, 8);
   const pos = curtain.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -118,17 +122,18 @@ export function klarnaRoom() {
       i,
       0.115 * Math.sin(x * 16 + y * 0.05) +
         0.055 * Math.sin(x * 29) +
-        0.08 * Math.sin(x * 3.4),
+        0.08 * Math.sin(x * 3.4) -
+        recess * (1 - T.MathUtils.smoothstep(Math.abs(x + curtainX - doorX), 0.94, 1.15)),
     );
   }
   curtain.computeVertexNormals();
-  add(velvet("#360a30"), curtain, 0.855, 7.9, -3.55);
+  add(velvet("#360a30"), curtain, curtainX, 7.9, -3.55);
   const rose = velvet("#a83b61");
   for (let i = -5; i <= 6; i++) {
     if (i === 3) continue;
     const x = i * 1.78,
       y = 3.68 + 0.18 * Math.cos(i * 1.9);
-    panel(x, -3.13, 1.78, y, rose);
+    panel(x, wallZ, 1.78, y, rose);
     if (i % 2 === 0) {
       for (const s of [-1, 1])
         line(
@@ -159,19 +164,14 @@ export function klarnaRoom() {
   room.add(sign);
 
   // Amber stairwell behind a partly opened paneled door.
-  panel(5.34, -3.26, 1.78, 3.62, gold);
+  panel(doorX, wallZ, 1.78, 3.62, gold, recess);
+  for (const side of [-1, 1])
+    cushion(wine, doorX + side * 0.89, 1.81, wallZ - recess / 2, 0.08, 3.62, recess, 0.02);
   for (let i = 0; i < 8; i++) {
-    cushion(
-      brass,
-      5.34,
-      0.118 + i * 0.24,
-      -2.48 - i * 0.08,
-      1.78,
-      0.24,
-      0.24,
-      0.018,
-    );
-    cushion(gold, 5.34, 0.227 + i * 0.24, -2.35 - i * 0.08, 1.78, 0.032, 0.02);
+    const front = wallZ - 0.08 - i * 0.22;
+    const top = (i + 1) * 0.24;
+    cushion(brass, doorX, top / 2, front - 0.11, 1.7, top, 0.22, 0.018);
+    cushion(gold, doorX, top - 0.012, front, 1.7, 0.032, 0.02, 0.008);
   }
   const door = new T.Group();
   room.add(door);

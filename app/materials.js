@@ -24,16 +24,16 @@ function grain(ctx, n, random, amount) {
 
 export function shirt() {
   const map = paint(256, (ctx, n) => {
-    ctx.fillStyle = "#226269";
+    ctx.fillStyle = "#1c424a";
     ctx.fillRect(0, 0, n, n);
     for (let j = 0; j < 2; j++) {
       for (let i = 0; i < 256; i += 64) {
-        ctx.fillStyle = "#081e30aa";
+        ctx.fillStyle = "#09171dcc";
         ctx.fillRect(i, 0, 29, n);
-        ctx.fillStyle = "#091523";
-        ctx.fillRect(i + 10, 0, 6, n);
-        ctx.fillStyle = "#e6d5ac";
-        ctx.fillRect(i + 43, 0, 2, n);
+        ctx.fillStyle = "#090f14";
+        ctx.fillRect(i + 9, 0, 11, n);
+        ctx.fillStyle = "#c6d0c0bb";
+        ctx.fillRect(i + 43, 0, 3, n);
         ctx.fillStyle = "#b3cdd490";
         ctx.fillRect(i + 48, 0, 1, n);
       }
@@ -41,8 +41,20 @@ export function shirt() {
       ctx.rotate(Math.PI / 2);
     }
   });
-  map.repeat.set(2, 1);
-  return new T.MeshStandardMaterial({ map, roughness: 0.98 });
+  return new T.MeshStandardMaterial({ map, roughness: 0.98, side: T.DoubleSide });
+}
+
+export function checkerTie() {
+  const map = paint(64, (ctx, n) => {
+    ctx.fillStyle = "#efb624";
+    ctx.fillRect(0, 0, n, n);
+    ctx.fillStyle = "#261f19";
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillRect(32, 32, 32, 32);
+  });
+  map.repeat.set(3, 6);
+  map.rotation = Math.PI / 5;
+  return new T.MeshStandardMaterial({ map });
 }
 
 export function weathered(random) {

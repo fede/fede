@@ -39,24 +39,94 @@ h1 {
   @apply text-4xl lg:text-5xl font-bold;
 }
 
+.journey dialog,
+.note-card {
+  border-radius: 24px;
+  background: #fffcf5;
+  color: #152225;
+  color-scheme: light;
+  font-family: "DM Sans Variable", sans-serif;
+}
+
+.journey h2,
+.note-card h1 {
+  margin: 0 0 18px;
+  font: 800 30px/1.15 "DM Sans Variable", sans-serif;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+.note-page {
+  min-height: 100dvh;
+  padding: clamp(12px, 4vw, 48px);
+  background: #111d20;
+}
+
+.note-card {
+  max-width: 760px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 44px);
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.note-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #0002;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.note-card header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 100px;
+  background: #19221d0a;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.note-card header a:hover,
+.prose-content a {
+  color: #926010;
+  text-underline-offset: 3px;
+}
+
 .prose-content {
   img {
-    @apply m-auto;
+    @apply mx-auto my-4 rounded-2xl;
+  }
+  :is(h2, h3, h4, h5, h6) {
+    color: inherit;
+    font-family: inherit;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
   h2 {
-    @apply text-3xl lg:text-4xl;
+    @apply text-2xl;
   }
   h3 {
-    @apply text-2xl lg:text-3xl;
+    @apply text-xl;
   }
   h4 {
-    @apply text-xl lg:text-2xl;
+    @apply text-lg;
   }
   h5 {
-    @apply text-lg lg:text-xl;
+    @apply text-base;
   }
   h6 {
-    @apply text-base lg:text-lg;
+    @apply text-sm;
   }
   ol {
     @apply list-decimal pl-8;
@@ -68,13 +138,13 @@ h1 {
     @apply py-3;
   }
   blockquote {
-    @apply border-l-4 border-stone-300 pl-4 italic text-gray-600 my-4;
+    @apply border-l-4 border-[#ffcf48] pl-4 italic my-4;
   }
   code {
-    @apply bg-stone-100 dark:bg-stone-800 rounded;
+    @apply bg-stone-100 rounded;
   }
   pre {
-    @apply bg-stone-100 dark:bg-stone-800 p-4 rounded my-4 overflow-x-auto;
+    @apply bg-stone-100 p-4 rounded my-4 overflow-x-auto;
   }
   hr {
     @apply border-t border-stone-300 my-8;

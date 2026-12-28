@@ -12,6 +12,52 @@
   isolation: isolate;
   user-select: none;
 }
+.journey[aria-busy="true"] > :not(.walk-loader) {
+  visibility: hidden;
+}
+.walk-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  background: #111d20;
+  color: #fffef6;
+  font-size: 17px;
+}
+.loader-paw {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  animation: paw-step .8s ease-in-out infinite alternate;
+}
+.loader-paw svg {
+  width: 38px;
+  height: 38px;
+}
+@keyframes paw-step {
+  from { transform: rotate(-12deg); }
+  to { transform: translateY(-9px) rotate(12deg); }
+}
+.walk-loader[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s ease-out, visibility 0s .3s;
+}
+.walk-loader[aria-hidden="true"] .loader-paw {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-paw { animation: none; }
+  .walk-loader[aria-hidden="true"] { transition: none; }
+}
 .journey button,
 .journey a {
   display: inline-flex;
@@ -41,6 +87,51 @@
 }
 .playfield {
   cursor: crosshair;
+}
+.journey .scrum-notes:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(2, 60px);
+  place-content: center;
+  gap: 12px;
+  width: 216px;
+  height: 144px;
+}
+.journey .scrum-notes[hidden],
+.journey .concert .scrum-notes:not([hidden]) {
+  display: none;
+}
+.scrum-notes span {
+  color: #fff464;
+  background: linear-gradient(#ffffff66 15%, transparent 16%), currentColor;
+  box-shadow: 2px 5px 5px #391d1866, 0 0 16px currentColor;
+  rotate: -5deg;
+}
+.scrum-notes span:nth-child(2),
+.scrum-notes span:nth-child(6) {
+  color: #ff94cb;
+  rotate: 6deg;
+}
+.scrum-notes span:nth-child(3),
+.scrum-notes span:nth-child(4) {
+  color: #73ffe1;
+  rotate: 2deg;
+}
+.scrum-notes span::before {
+  content: "";
+  display: block;
+  margin: 20px 10px;
+  width: 36px;
+  height: 3px;
+  background: #443452aa;
+  box-shadow: 0 8px #44345288, -4px 16px 0 -1px #44345288;
+}
+.scrum-notes:is(:hover, :focus-visible) span {
+  box-shadow: 0 0 24px currentColor;
 }
 .journey .arlanda-sign {
   position: absolute;
@@ -123,6 +214,32 @@
 .journey .boat-banana:is(:hover, :focus-visible) {
   filter: drop-shadow(0 0 5px #fffbaa) drop-shadow(0 0 14px #ffbe00);
 }
+.journey .ramp-crew {
+  position: absolute;
+  width: 2.15em;
+  height: 2.35em;
+  transform: translateX(-42%);
+  background: radial-gradient(ellipse at 42% 47%, #ffff9544, #ffe93825 44%, transparent 70%);
+}
+.ramp-crew .greeting {
+  left: 12%;
+  top: 24%;
+  transform: translate(-100%, -50%);
+  pointer-events: auto;
+  box-shadow: 0 0 12px #fff388, 0 3px 5px #42270144;
+}
+.ramp-crew .greeting::after {
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  border-color: transparent transparent transparent #fffdf6;
+}
+.ramp-crew:is(:hover, :focus-visible) .greeting {
+  background: #fff7b0;
+  box-shadow: 0 0 18px #ffef53;
+}
+.journey .ramp-crew[hidden],
+.journey .concert .ramp-crew,
 .journey .concert .boat-banana,
 .journey .boat-banana[hidden],
 .journey .concert button,
@@ -183,6 +300,21 @@
   font-size: 16px;
   font-weight: 800;
   box-shadow: 0 2px 6px #23130333;
+}
+.greeting.welcome {
+  width: min(264px, 100vw - 24px);
+  padding: 11px 16px;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  font-weight: 500;
+}
+.welcome strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 17px;
+  font-weight: 800;
 }
 .greeting::after,
 .destination::after {
@@ -372,9 +504,6 @@
 .journey dialog {
   margin: auto;
   width: min(410px, 90vw);
-  border-radius: 24px;
-  color: inherit;
-  background: #fffcf5;
 }
 .journey dialog::backdrop {
   background: #06191f80;
@@ -382,14 +511,6 @@
 }
 .journey article {
   padding: 28px;
-}
-.journey h2 {
-  margin: 0 0 18px;
-  font:
-    800 30px "DM Sans Variable",
-    sans-serif;
-  letter-spacing: -0.04em;
-  color: inherit;
 }
 .journey p {
   margin-bottom: 20px;

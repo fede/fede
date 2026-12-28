@@ -1,4 +1,6 @@
 import { useLoaderData, Link } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import "@fontsource-variable/dm-sans";
 import { getMDXNote } from "../../utils/mdx";
 
 export async function loader({ params }) {
@@ -21,26 +23,23 @@ export default function NoteSlug() {
   const { note } = useLoaderData();
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <main className="note-page">
       <meta name="description" content={note.description} />
       <title>{`${note.title} - Fede Ratier`}</title>
-      <div className="flex justify-between font-sans items-center text-xs">
-        <Link
-          className="border rounded-md p-2 border-stone-600 dark:border-stone-300"
-          to="/"
-        >
-          &lt; Back home
-        </Link>
-        <time>
-          Last update:{" "}
-          {new Date(note.updated).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </time>
-      </div>
-      <article className="prose prose-lg mx-auto mt-8">
+      <article className="note-card">
+        <header>
+          <Link to="/">
+            <ArrowLeft size={19} /> Back home
+          </Link>
+          <time dateTime={note.updated}>
+            {new Date(note.updated).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
+        </header>
         <div
           className="prose-content"
           dangerouslySetInnerHTML={{
@@ -48,6 +47,6 @@ export default function NoteSlug() {
           }}
         />
       </article>
-    </div>
+    </main>
   );
 }

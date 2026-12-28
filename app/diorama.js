@@ -3,7 +3,7 @@ import { parkJets } from "./aircraft";
 import { buenosAires, cityStart } from "./buenos-aires";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { harbour } from "./harbour";
-import { contactShadow, paving, shirt, weathered } from "./materials";
+import { checkerTie, contactShadow, paving, shirt, weathered } from "./materials";
 
 const cream = "#fff1cf",
   metal = "#263946",
@@ -535,6 +535,47 @@ export function makeWorld(scene) {
   }
   bake(street);
 
+  const handlers = [];
+  function groundHandler(x) {
+    const worker = group(scene, x, 0, -4.6);
+    worker.rotation.y = 0.48;
+    const navy = "#172941", skin = "#bb7149", orange = "#ff711b";
+    const vest = new T.MeshStandardMaterial({ color: "#dcff30", emissive: "#8b9705" });
+    contactShadow(worker, 0, 0, 1.45, 0.88);
+    for (const s of [-1, 1]) {
+      const leg = group(worker, s * 0.14, 0.92, 0);
+      leg.rotation.z = s * 0.09;
+      tube(leg, navy, 0, -0.36, 0, 0.25, 0.82, 0.27);
+      tube(leg, white, 0, -0.58, 0, 0.26, 0.065, 0.28);
+      ball(leg, ink, 0, -0.8, 0.06, 0.3, 0.24, 0.48);
+    }
+    tube(worker, vest, 0, 1.21, 0, 0.65, 0.73, 0.43);
+    for (const y of [1, 1.15]) tube(worker, white, 0, y, 0, 0.66, 0.065, 0.44);
+    box(worker, navy, 0, 1.22, 0.21, 0.065, 0.72, 0.02);
+    const head = group(worker, 0, 1.84, 0);
+    ball(head, skin, 0, 0, 0, 0.53, 0.6, 0.54);
+    ball(head, navy, 0, 0.21, -0.02, 0.57, 0.29, 0.57);
+    ball(head, navy, 0, 0.14, 0.25, 0.53, 0.06, 0.4);
+    for (const s of [-1, 1]) {
+      box(worker, white, s * 0.175, 1.36, 0.184, 0.069, 0.43, 0.03);
+      ball(head, ink, s * 0.099, 0, 0.25, 0.044, 0.061, 0.026);
+      ball(head, ink, s * 0.26, 0.02, 0, 0.15, 0.3, 0.25);
+      ball(head, orange, s * 0.315, 0.02, 0, 0.1, 0.235, 0.19);
+    }
+    ball(head, white, 0, -0.117, 0.246, 0.13, 0.044, 0.018);
+    const resting = group(worker, -0.34, 1.46, 0);
+    resting.rotation.z = -0.16;
+    ball(resting, navy, 0, -0.29, 0, 0.23, 0.8, 0.24);
+    ball(resting, orange, 0, -0.69, 0, 0.19, 0.25, 0.2);
+    const arm = group(worker, 0.31, 1.45, 0);
+    ball(arm, navy, 0.18, 0.1, 0, 0.58, 0.23, 0.24).rotation.z = 0.52;
+    const wave = group(arm, 0.36, 0.2, 0);
+    tube(wave, navy, 0, 0.19, 0, 0.2, 0.41, 0.21);
+    tube(wave, white, 0, 0.31, 0, 0.21, 0.06, 0.22);
+    ball(wave, orange, 0, 0.52, 0, 0.24, 0.34, 0.15);
+    ball(wave, orange, -0.117, 0.47, 0, 0.1, 0.18, 0.13).rotation.z = 0.55;
+    handlers.push({ worker, wave, head });
+  }
   function airport(offset, flybondi) {
     const apron = group(scene, offset);
     box(apron, "#aaa9a3", 33, -0.14, -8, 43, 0.24, 62);
@@ -560,10 +601,11 @@ export function makeWorld(scene) {
       tip(apron, "#f66821", x, 0.37, -2.3, 0.37, 0.67, 0.37);
       tube(apron, white, x, 0.38, -2.3, 0.21, 0.13, 0.21);
     }
-    parkJets(scene, offset, flybondi);
-    for (const x of [18.6, 40]) {
-      const stand = group(apron, x, 0.014, -3.1);
-      stand.rotation.y = 0.81;
+    const jets = parkJets(scene, offset, flybondi);
+    groundHandler(offset + 26.4);
+    for (const jet of jets) {
+      const stand = group(apron, jet.position.x - offset, 0.014, jet.position.z);
+      stand.rotation.y = jet.rotation.y;
       box(stand, gold, 9, 0, 0, 21, 0.009, 0.096);
       for (const side of [-1, 1]) {
         for (let j = 0; j < 19; j++)
@@ -594,15 +636,16 @@ export function makeWorld(scene) {
         1,
       ).rotation.x = -Math.PI / 2;
     }
-    box(apron, glass, 15, 2.2, -6, 8, 4.4, 3);
+    const terminalX = flybondi ? 16.6 : 15;
+    box(apron, glass, terminalX, 2.2, -6, 8, 4.4, 3);
     for (let i = 0; i < 9; i++)
-      box(apron, metal, 11 + i, 2.2, -4.49, 0.08, 4.4, 0.1);
-    box(apron, metal, 15, 3.2, -4.39, 8, 1, 0.1);
+      box(apron, metal, terminalX - 4 + i, 2.2, -4.49, 0.08, 4.4, 0.1);
+    box(apron, metal, terminalX, 3.2, -4.39, 8, 1, 0.1);
     sign(
       apron,
       flybondi ? "Flybondi" : "SAS Scandinavian Airlines",
       flybondi ? gold : white,
-      15,
+      terminalX,
       3.2,
       -4.32,
       flybondi ? 3.3 : 7,
@@ -617,141 +660,162 @@ export function makeWorld(scene) {
   contactShadow(player, 0, 0, 1.36, 0.94);
   const torso = group(player, 0, 0.97, 0);
   torso.name = "torso";
-  const skin = "#dc986c",
+  const skin = "#bc7956",
     denim = shirt(),
-    pants = "#a08152";
+    pants = "#90764f";
   // Lathed cross-sections let the clothes taper and fold at the joints.
-  function form(p, color, x, y, z, depth, profile) {
+  function form(p, color, x, y, z, depth, profile, opening = 0) {
     const g = new T.LatheGeometry(
       profile.map(([height, r]) => new T.Vector2(r, height)),
-      20,
+      24, opening, 2 * (Math.PI - opening),
     );
+    // Map by fabric length, so extra folds don't compress the checks.
+    const { position, uv } = g.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const [, , offset = 0] = profile[i % profile.length];
+      position.setZ(i, position.getZ(i) + offset);
+      if (color === denim)
+        uv.setXY(i, uv.getX(i) * (opening ? 3 : 1.25), position.getY(i) * 2.35);
+    }
+    if (profile.some((row) => row.length > 2)) g.computeVertexNormals();
     return mesh(p, g, color, x, y, z, 1, 1, depth);
   }
-  form(torso, denim, 0, 0, 0, 0.65, [
-    [-0.1, 0.01],
-    [-0.09, 0.27],
-    [-0.055, 0.276],
-    [0.05, 0.25],
-    [0.09, 0.264],
-    [0.19, 0.23],
-    [0.37, 0.251],
-    [0.52, 0.296],
-    [0.603, 0.26],
-    [0.67, 0.116],
-    [0.69, 0],
+  form(torso, "#ded5bd", 0, 0, 0, 0.76, [
+    [0.003, 0.195], [0.046, 0.208], [0.17, 0.192], [0.43, 0.218],
+    [0.535, 0.214], [0.62, 0.162], [0.658, 0.089],
   ]);
-  form(torso, white, 0, 0, 0.15, 0.44, [
-    [-0.078, 0.08],
-    [0.1, 0.07],
-    [0.34, 0.068],
-    [0.55, 0.087],
-    [0.633, 0.058],
-  ]);
+  form(torso, denim, 0, 0, 0, 0.77, [
+    [-0.089, 0.245], [-0.076, 0.25], [0.019, 0.237], [0.125, 0.222],
+    [0.18, 0.213], [0.34, 0.226], [0.49, 0.249], [0.555, 0.251],
+    [0.609, 0.213], [0.664, 0.106],
+  ], 0.255);
   ball(torso, metal, 0, 0.29, -0.208, 0.455, 0.675, 0.29);
   ball(torso, "#29323a", 0, 0.18, -0.319, 0.362, 0.336, 0.109);
   tube(torso, skin, 0, 0.682, 0, 0.2, 0.21, 0.2);
   for (const s of [-1, 1]) {
-    ball(torso, metal, s * 0.195, 0.49, 0.113, 0.061, 0.323, 0.068).rotation.x =
-      -0.32;
-    ball(
-      torso,
-      denim,
-      s * 0.118,
-      0.606,
-      0.128,
-      0.112,
-      0.172,
-      0.044,
-    ).rotation.z = -s * 0.5;
-    ball(torso, denim, s * 0.145, 0.388, 0.142, 0.125, 0.16, 0.044);
-    ball(torso, "#b0aa8e", s * 0.145, 0.418, 0.165, 0.018, 0.018, 0.018);
+    const strap = group(torso, s * 0.184, 0.47, 0);
+    ball(strap, "#21272a", 0, 0.098, 0, 0.066, 0.19, 0.322);
+    ball(strap, "#21272a", 0, -0.012, 0.126, 0.055, 0.303, 0.059);
+    box(strap, "#485252", 0, -0.001, 0.153, 0.058, 0.024, 0.012);
+    const lapel = box(torso, denim, s * 0.092, 0.605, 0.123, 0.076, 0.163, 0.024);
+    lapel.rotation.set(-0.65, s * 0.33, s * 0.4);
+    const pocket = group(torso, s * 0.124, 0.37, 0.151);
+    pocket.rotation.y = s * 0.46;
+    box(pocket, denim, 0, 0, 0, 0.104, 0.122, 0.019);
+    box(pocket, "#183437", 0, 0.047, 0.013, 0.11, 0.036, 0.014);
+    ball(pocket, "#b0aa8e", 0, 0.045, 0.022, 0.014, 0.014, 0.008);
   }
-  const head = group(torso, 0, 0.856, 0.035);
+  for (const [y, z] of [[0, 0.18], [0.123, 0.166], [0.245, 0.163], [0.37, 0.174], [0.493, 0.188]])
+    ball(torso, "#988971", -0.071, y, z, 0.014, 0.014, 0.009);
+  const head = group(torso, 0, 0.816, 0.045);
   head.name = "head";
-  head.scale.setScalar(0.63);
-  head.rotation.x = -0.13;
+  head.scale.setScalar(0.49);
+  head.rotation.x = -0.072;
   form(head, skin, 0, 0, 0, 1.13, [
-    [-0.27, 0.065],
-    [-0.21, 0.177],
-    [-0.147, 0.209],
+    [-0.27, 0.071, 0.113],
+    [-0.21, 0.168, 0.05],
+    [-0.147, 0.202, 0.023],
     [0.015, 0.24],
     [0.2, 0.233],
     [0.28, 0.1],
     [0.3, 0],
   ]);
-  ball(head, "#724531", 0, -0.185, 0.04, 0.421, 0.207, 0.427);
-  ball(head, skin, 0, -0.141, 0.215, 0.273, 0.121, 0.1);
-  ball(head, white, 0, -0.15, 0.261, 0.139, 0.026, 0.018);
-  ball(head, ink, 0, 0.19, -0.064, 0.56, 0.413, 0.575);
-  for (let i = 0; i < 31; i++) {
-    const a = i * 2.4;
-    ball(
-      head,
-      i % 3 ? "#302422" : "#3b2c25",
-      0.197 * Math.cos(a),
-      0.288 + random() * 0.068,
-      0.186 * Math.sin(a),
-      0.16,
-      0.131,
-      0.188,
-    ).rotation.z = a;
+  const beard = "#50352b", hair = "#211a17";
+  form(head, beard, 0, 0, 0, 1.12, [
+    [-0.29, 0.04, 0.13], [-0.262, 0.116, 0.105],
+    [-0.194, 0.19, 0.052], [-0.122, 0.217, 0.008], [-0.061, 0.205],
+  ]);
+  ball(head, skin, 0, -0.139, 0.225, 0.235, 0.123, 0.092);
+  ball(head, "#64382c", 0, -0.162, 0.27, 0.138, 0.019, 0.012);
+  ball(head, hair, 0, 0.125, -0.086, 0.513, 0.507, 0.47);
+  ball(head, hair, 0, 0.233, 0.03, 0.517, 0.27, 0.509);
+  // Swept crown with a shorter taper at the temples.
+  for (let i = 0; i < 12; i++) {
+    const x = (i - 5.5) * 0.037;
+    const lock = ball(head, [hair, "#332720", "#2a201c"][i % 3],
+      x, 0.322 - 1.52 * x * x + 0.016 * Math.sin(i * 5), 0.081 - x * x,
+      0.109, 0.143, 0.448 - 2 * x * x);
+    lock.rotation.set(-0.23, 0.32 - x, 0.23);
   }
-  box(head, ink, 0, 0.054, 0.27, 0.45, 0.018, 0.026);
-  ball(head, skin, 0, -0.044, 0.269, 0.087, 0.109, 0.091);
+  box(head, ink, 0, 0.039, 0.285, 0.095, 0.017, 0.024);
+  ball(head, skin, 0, -0.038, 0.272, 0.078, 0.153, 0.103).rotation.x = -0.29;
   const limbs = [];
+  // Tilt the creases around each leg rather than stacking level rings.
+  function trouser(parent, depth, profile, side) {
+    const { geometry } = form(parent, pants, 0, 0, 0, depth, profile);
+    const { position } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i) * side, y = position.getY(i), z = position.getZ(i);
+      const tilt = 0.21 * Math.sin(29 * y + side);
+      position.setY(i, y + x * tilt + z * 0.13 * Math.cos(23 * y));
+    }
+    geometry.computeVertexNormals();
+  }
   for (const s of [-1, 1]) {
-    ball(head, skin, 0.243 * s, 0, 0, 0.096, 0.152, 0.093);
+    ball(head, skin, 0.237 * s, -0.018, 0, 0.083, 0.141, 0.085);
+    ball(head, beard, 0.209 * s, -0.051, 0.069, 0.048, 0.193, 0.069);
+    ball(head, beard, 0.051 * s, -0.119, 0.264, 0.121, 0.04, 0.025).rotation.z = -s * 0.25;
+    ball(head, hair, 0.112 * s, 0.087, 0.233, 0.169, 0.035, 0.04).rotation.y = s * 0.44;
     ball(
       head,
       "#142129",
-      0.125 * s,
-      0.018,
-      0.252,
-      0.214,
-      0.141,
-      0.06,
-    ).rotation.y = 0.31 * s;
-    box(head, ink, 0.229 * s, 0.036, 0.124, 0.024, 0.022, 0.221);
-    ball(head, "#87969f", 0.1 * s, 0.047, 0.284, 0.081, 0.013, 0.012);
-    const leg = group(player, 0.133 * s, 0.966, 0);
-    form(leg, pants, 0, 0, 0, 1.17, [
-      [-0.489, 0.079],
-      [-0.435, 0.11],
-      [-0.37, 0.103],
-      [-0.34, 0.118],
-      [-0.11, 0.123],
+      0.121 * s, 0.011, 0.258, 0.204, 0.122, 0.046,
+    ).rotation.y = 0.39 * s;
+    box(head, ink, 0.221 * s, 0.035, 0.118, 0.018, 0.019, 0.224).rotation.y = -s * 0.14;
+    ball(head, "#58676b", 0.095 * s, 0.037, 0.288, 0.064, 0.012, 0.01).rotation.y = s * 0.39;
+    const leg = group(player, 0.107 * s, 0.966, 0);
+    trouser(leg, 1.17, [
+      [-0.489, 0.073],
+      [-0.435, 0.099],
+      [-0.392, 0.092],
+      [-0.373, 0.104],
+      [-0.355, 0.098],
+      [-0.324, 0.108],
+      [-0.11, 0.119],
       [0, 0.12],
       [0.072, 0.04],
-    ]);
+    ], s);
+    const cargo = group(leg, s * 0.111, -0.216, 0.009);
+    box(cargo, "#826842", 0, 0, 0, 0.042, 0.178, 0.157);
+    box(cargo, "#a78b60", 0, 0.067, 0, 0.055, 0.054, 0.166);
+    ball(cargo, "#554431", s * 0.028, 0.055, 0, 0.009, 0.017, 0.017);
     const knee = group(leg, 0, -0.438, 0);
-    form(knee, pants, 0, 0, 0, 1.08, [
-      [-0.412, 0.092],
-      [-0.382, 0.105],
-      [-0.36, 0.089],
-      [-0.33, 0.1],
-      [-0.288, 0.084],
-      [-0.14, 0.104],
+    trouser(knee, 1.08, [
+      [-0.345, 0.074],
+      [-0.329, 0.099],
+      [-0.311, 0.101],
+      [-0.294, 0.084],
+      [-0.266, 0.094],
+      [-0.249, 0.08],
+      [-0.14, 0.095],
+      [-0.09, 0.092],
       [-0.065, 0.101],
-      [-0.041, 0.115],
-      [0.018, 0.103],
+      [-0.046, 0.09],
+      [-0.027, 0.105],
+      [0.018, 0.097],
       [0.074, 0.04],
-    ]);
+    ], s);
     const boot = group(knee, 0, -0.412, 0);
-    ball(boot, "#64422f", 0, 0.003, 0.051, 0.201, 0.189, 0.331);
-    ball(boot, "#312820", 0, -0.063, 0.058, 0.209, 0.1, 0.349);
+    form(boot, "#553725", 0, 0, 0, 1.08, [
+      [-0.082, 0.084], [0.036, 0.086], [0.081, 0.078], [0.118, 0.079],
+    ]);
+    ball(boot, "#5f3c26", 0, 0.023, 0.075, 0.147, 0.128, 0.17).rotation.x = 0.47;
+    ball(boot, "#69472f", 0, -0.025, 0.061, 0.183, 0.146, 0.333);
+    tube(boot, "#32281e", 0, -0.094, 0.061, 0.195, 0.041, 0.353);
+    tube(boot, "#916a46", 0, -0.071, 0.061, 0.192, 0.011, 0.35);
     for (let i = 0; i < 3; i++)
       box(
         boot,
-        "#be9461",
+        "#a78153",
         0,
-        0.074 - i * 0.007,
-        0.084 + i * 0.026,
+        0.079 - i * 0.014,
+        0.096 + i * 0.024,
         0.104,
         0.011,
         0.011,
       );
-    const arm = group(torso, s * 0.282, 0.547, 0);
+    const arm = group(torso, s * 0.26, 0.536, 0);
+    arm.scale.set(0.84, 1, 0.84);
     arm.name = `arm${s}`;
     form(arm, denim, 0, 0, 0, 1.04, [
       [-0.37, 0.072],
@@ -776,59 +840,88 @@ export function makeWorld(scene) {
       [0.014, 0.086],
       [0.05, 0],
     ]);
-    ball(elbow, skin, 0, -0.384, 0, 0.115, 0.196, 0.13);
+    tube(elbow, "#102429", 0, -0.297, 0, 0.16, 0.044, 0.177);
+    ball(elbow, skin, 0, -0.36, 0, 0.105, 0.165, 0.13);
+    for (let i = 0; i < 4; i++)
+      ball(elbow, skin, 0, -0.43, (i - 1.5) * 0.029, 0.053, 0.109 - 0.009 * Math.abs(i - 2), 0.034).rotation.z = -s * 0.24;
     ball(elbow, skin, -0.05 * s, -0.36, 0.055, 0.06, 0.104, 0.062);
-    if (s === 1) ball(elbow, ink, 0, -0.405, 0.061, 0.135, 0.135, 0.088).name = "leash";
+    if (s === 1) {
+      const reel = group(elbow, 0, -0.445, 0.06);
+      reel.name = "leash";
+      ball(reel, ink, 0, 0, 0, 0.1, 0.17, 0.188);
+      tube(reel, "#b34319", 0, -0.016, 0, 0.107, 0.097, 0.113).rotation.z = Math.PI / 2;
+    }
     limbs.push({ s, arm, leg, knee, boot, elbow });
   }
   const dog = group(scene);
+  dog.scale.setScalar(0.77);
   contactShadow(dog, 0, 0, 0.92, 1.47);
   ball(dog, white, 0, 0.42, 0, 0.45, 0.49, 0.92);
-  const collar = group(dog, 0, 0.54, 0.26);
-  ball(collar, "#108f97", 0, 0, 0, 0.49, 0.44, 0.18);
-  ball(dog, "#108f97", 0, 0.42, -0.075, 0.466, 0.51, 0.09);
-  box(dog, green, 0, 0.65, 0.1, 0.08, 0.067, 0.36);
-  tip(dog, gold, 0, 0.42, 0.46, 0.31, 0.34, 0.09).rotation.z = Math.PI;
-  const muzzle = group(dog, 0, 0.72, 0.39);
-  ball(muzzle, white, 0, 0, 0.07, 0.42, 0.47, 0.52);
-  ball(muzzle, white, 0, -0.07, 0.22, 0.34, 0.3, 0.46);
-  ball(muzzle, ink, 0, -0.057, 0.435, 0.14, 0.105, 0.08);
-  ball(muzzle, "#fa8892", 0, -0.21, 0.31, 0.11, 0.155, 0.08);
+  ball(dog, white, 0, 0.451, 0.269, 0.442, 0.536, 0.435);
+  const harness = "#22586a";
+  tube(dog, harness, 0, 0.42, 0.046, 0.466, 0.068, 0.508).rotation.x = Math.PI / 2;
+  box(dog, harness, 0, 0.669, 0.127, 0.082, 0.023, 0.235).rotation.x = -0.093;
+  const collar = group(dog, 0, 0.567, 0.32);
+  collar.rotation.x = 0.69;
+  tube(collar, harness, 0, 0, 0, 0.45, 0.097, 0.5);
+  for (const side of [-1, 1])
+    tube(collar, "#153943", 0, side * 0.045, 0, 0.454, 0.015, 0.504);
+  const clip = mesh(collar, new T.TorusGeometry(0.047, 0.012, 8, 24), gold,
+    0, 0.025, -0.266, 1, 1, 1);
+  clip.rotation.y = Math.PI / 2;
+  const tag = group(dog, 0, 0.49, 0.497);
+  const checks = checkerTie();
+  box(tag, checks, 0, -0.117, 0, 0.119, 0.217, 0.023);
+  box(tag, checks, 0, -0.224, 0, 0.084, 0.084, 0.022).rotation.z = Math.PI / 4;
+  ball(tag, gold, 0, 0, 0, 0.091, 0.082, 0.055);
+  const muzzle = group(dog, 0, 0.709, 0.367);
+  ball(muzzle, white, 0, -0.03, 0, 0.375, 0.427, 0.36);
+  tube(muzzle, "#b48c36", 0, -0.086, 0.02, 0.39, 0.047, 0.394).rotation.x = 0.68;
+  // Continuous convex bridge from the terrier's forehead to its nose.
+  form(muzzle, white, 0, 0, 0, 1.1, [
+    [-0.112, 0.05], [-0.025, 0.159], [0.085, 0.191], [0.171, 0.177, 0.009],
+    [0.253, 0.145, 0.031], [0.351, 0.104, 0.074], [0.408, 0.078, 0.104], [0.438, 0.041, 0.116],
+  ]).rotation.x = Math.PI / 2;
+  ball(muzzle, ink, 0, -0.12, 0.431, 0.117, 0.077, 0.061);
+  ball(muzzle, "#532728", 0, -0.158, 0.291, 0.218, 0.072, 0.237).rotation.x = 0.28;
+  ball(muzzle, white, 0, -0.191, 0.29, 0.194, 0.07, 0.203).rotation.x = 0.24;
+  ball(muzzle, "#c86c73", 0, -0.21, 0.386, 0.088, 0.046, 0.124).rotation.x = 0.55;
   const paws = [];
   for (const s of [-1, 1]) {
-    tip(muzzle, white, s * 0.139, 0.268, 0, 0.195, 0.34, 0.125).rotation.z =
-      -s * 0.2;
+    tip(muzzle, white, s * 0.148, 0.221, 0, 0.177, 0.315, 0.108).rotation.z =
+      -s * 0.29;
     tip(
       muzzle,
-      "#f89e92",
-      s * 0.14,
-      0.26,
-      0.042,
+      "#d29080",
+      s * 0.151,
+      0.222,
+      0.024,
       0.103,
       0.21,
       0.068,
-    ).rotation.z = -s * 0.2;
-    ball(muzzle, ink, s * 0.146, 0.042, 0.208, 0.069, 0.069, 0.069);
+    ).rotation.z = -s * 0.29;
+    ball(muzzle, ink, s * 0.14, 0.052, 0.201, 0.051, 0.031, 0.045).rotation.z = s * 0.31;
     for (const t of [-1, 1]) {
       const paw = group(dog, s * 0.14, 0.39, t * 0.265);
       ball(paw, white, 0, -0.053, 0, 0.169, 0.327, 0.21);
       tube(paw, white, 0, -0.212, 0, 0.093, 0.255, 0.093);
-      ball(paw, white, 0, -0.34, 0.041, 0.149, 0.113, 0.198);
+      ball(paw, white, 0, -0.34, 0.024, 0.122, 0.1, 0.142);
+      for (let i = -1; i <= 1; i++)
+        ball(paw, white, i * 0.037, -0.359, 0.08, 0.045, 0.062, 0.089);
       paws.push({ paw, phase: s * t });
     }
   }
   const tail = group(dog, 0, 0.51, -0.36);
-  tip(tail, white, 0, 0.094, -0.18, 0.103, 0.47, 0.1).rotation.x = -1.14;
-  const cord = new T.Line(
-    new T.BufferGeometry().setFromPoints(
-      Array.from({ length: 13 }, () => new T.Vector3()),
-    ),
-    new T.LineBasicMaterial({ color: ink }),
-  );
-  cord.frustumCulled = false;
-  scene.add(cord);
+  tip(tail, white, 0, 0.058, -0.18, 0.103, 0.47, 0.1).rotation.x = -1.26;
+  const cord = tube(scene, ink, 0, 0, 0, 0.015, 1, 0.015);
+  const up = new T.Vector3(0, 1, 0);
+  const from = new T.Vector3(), to = new T.Vector3();
   let traffic;
   function pose(time, step, pace) {
+    for (const { wave, head } of handlers) {
+      wave.rotation.z = -0.15 + 0.53 * Math.sin(time * 6);
+      head.rotation.z = 0.09 * Math.sin(time * 3);
+    }
     if (player.position.x > cityStart - 23) {
       traffic ??= buenosAires(scene, {
         group,
@@ -845,33 +938,36 @@ export function makeWorld(scene) {
     boat.position.y = -0.71 + 0.048 * Math.sin(1.47 * time);
     boat.rotation.z = 0.024 * Math.cos(1.64 * time);
     boat.rotation.x = 0.042 * Math.sin(time);
-    const swing = Math.sin(step) * pace;
+    // Keep a relaxed stagger when coming to a stop.
+    const swing = Math.sin(step) * pace + 0.23 * (1 - pace);
     torso.position.y =
       0.97 - Math.abs(swing) * 0.037 + Math.sin(time * 3) * 0.006;
-    head.rotation.y = 0.13 * Math.sin(time * 1.8);
+    torso.rotation.x = 0.035 + pace * 0.042;
+    torso.rotation.y = swing * 0.085;
+    head.rotation.y = 0.109 * Math.sin(time * 1.8) - torso.rotation.y;
     for (const { arm, leg, s, knee, boot, elbow } of limbs) {
-      arm.rotation.x = s * swing * 0.36 + 0.09;
-      arm.rotation.z = s * 0.101;
+      arm.rotation.x = s * swing * (s === 1 ? 0.13 : 0.33) + 0.06;
+      arm.rotation.z = s * (s === 1 ? 0.165 : 0.126);
       elbow.rotation.x =
         -0.3 - (s === 1 ? 0.22 : 0) - Math.max(0, -s * swing) * 0.21;
-      leg.rotation.x = -s * swing * 0.45 - 0.095;
-      knee.rotation.x = 0.164 + Math.max(0, s * Math.cos(step)) * pace * 0.68;
-      boot.rotation.x = -(leg.rotation.x + knee.rotation.x) * 0.63;
-      leg.position.y = 0.966 - 0.064 * Math.abs(swing);
+      leg.rotation.x = -s * swing * 0.397 - 0.088;
+      const lift = Math.max(0, s * Math.cos(step)) * pace;
+      knee.rotation.x = 0.164 + lift * 0.71;
+      const pitch = leg.rotation.x + knee.rotation.x;
+      boot.rotation.x = -pitch + 0.25 * lift + 0.105 * Math.max(0, -s * swing);
+      leg.position.y = 0.966 - 0.066 * swing * swing;
+      leg.rotation.y = s * 0.086 * (1 - pace);
     }
     for (const { paw, phase } of paws)
       paw.rotation.x = phase * Math.sin(step * 1.65) * pace * 0.64;
     tail.rotation.y = 0.72 * Math.sin(time * 10);
     muzzle.rotation.z = 0.085 * Math.sin(time * 3);
-    const from = limbs[1].elbow.localToWorld(new T.Vector3(0, -0.4, 0.07));
-    const to = collar.localToWorld(new T.Vector3(0, 0.166, 0));
-    const attr = cord.geometry.attributes.position;
-    for (let i = 0; i < 13; i++) {
-      const f = i / 12;
-      const v = from.clone().lerp(to, f);
-      attr.setXYZ(i, v.x, v.y - 0.56 * f * (1 - f), v.z);
-    }
-    attr.needsUpdate = true;
+    tag.rotation.z = 0.19 * Math.sin(step * 1.65) * pace;
+    limbs[1].elbow.localToWorld(from.set(0, -0.444, 0.132));
+    clip.localToWorld(to.set(0.047, 0, 0));
+    cord.position.lerpVectors(from, to, 0.5);
+    cord.scale.y = to.distanceTo(from);
+    cord.quaternion.setFromUnitVectors(up, to.sub(from).normalize());
   }
-  return { player, dog, boat, pose };
+  return { player, dog, boat, handlers, pose };
 }

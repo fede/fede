@@ -41,6 +41,7 @@ export default function Home() {
   const [location, setLocation] = useState(0);
   const [concert, setConcert] = useState(false);
   const [trip, setTrip] = useState(0);
+  const [ready, setReady] = useState(false);
 
   function open(title) {
     setPage(title);
@@ -48,8 +49,19 @@ export default function Home() {
   }
 
   return (
-    <main className="journey">
-      <Walk key={trip} location={location} onTravel={setLocation} concert={concert} onVisit={setConcert} />
+    <main className="journey" aria-busy={!ready}>
+      <div className="walk-loader" role="status" aria-hidden={ready}>
+        <span className="loader-paw"><PawPrint aria-hidden="true" /></span>
+        Loading the walk…
+      </div>
+      <Walk
+        key={trip}
+        location={location}
+        onTravel={setLocation}
+        concert={concert}
+        onVisit={setConcert}
+        onReady={setReady}
+      />
       <header>
         <button className="identity glass" onClick={() => open("Fede Ratier")}>
           <span className="avatar">
@@ -147,6 +159,7 @@ export default function Home() {
               <button
                 onClick={() => {
                   setLocation(0);
+                  setReady(false);
                   setConcert(false);
                   setTrip((n) => n + 1);
                   dialog.current.close();

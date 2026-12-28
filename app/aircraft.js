@@ -459,10 +459,14 @@ function buildJet(flybondi) {
 
 export function parkJets(scene, offset, flybondi) {
   const template = buildJet(flybondi);
-  for (const x of [18.6, 40]) {
+  // Turn the SAS stands toward the back of the apron to clear Klarna.
+  const jets = [];
+  for (const x of flybondi ? [20.8, 36.8] : [19.7, 33.8]) {
     const jet = template.clone();
     jet.position.set(x + offset, 0, -3.1);
-    jet.rotation.y = 0.81;
+    jet.rotation.y = flybondi ? 0.81 : 1.3;
     scene.add(jet);
+    jets.push(jet);
   }
+  return jets;
 }
