@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
+  ChevronRight,
+  Folder,
   Github,
   Linkedin,
   Mail,
@@ -16,6 +18,7 @@ import {
 } from "lucide-react";
 import { getAllMDXNotes } from "../utils/mdx";
 import Walk, { stops } from "../walk";
+import { projects } from "../projects";
 import "@fontsource-variable/dm-sans";
 import "./home.css";
 
@@ -141,12 +144,30 @@ export default function Home() {
                 <ArrowUpRight />
               </Link>
             ))
+          ) : page === "Side projects" ? (
+            <>
+              <button onClick={() => setPage("Fede Ratier")}>
+                <ArrowLeft /> Back to menu
+              </button>
+              {Object.values(projects).map(({ href, description }) => (
+                <a key={href} className="project-link" href={href} target="_blank" rel="noopener noreferrer">
+                  <span>
+                    {new URL(href).hostname}
+                    <small>{description}</small>
+                  </span>
+                  <ArrowUpRight />
+                </a>
+              ))}
+            </>
           ) : (
             <>
               <p>
                 Hej! I’m Fede. I jump between engineering manager, tech lead and
                 product owner.
               </p>
+              <button onClick={() => setPage("Side projects")}>
+                <Folder /> Side projects <ChevronRight className="submenu-arrow" />
+              </button>
               <a href={linkedin}>
                 <Linkedin /> LinkedIn
               </a>

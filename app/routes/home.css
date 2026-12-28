@@ -582,6 +582,15 @@
 .journey dialog small {
   margin-top: 5px;
 }
+.journey .submenu-arrow,
+.journey .project-link svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.journey .project-link small {
+  font-size: 14px;
+  line-height: 1.4;
+}
 @media (pointer: coarse), (max-width: 620px) {
   .keyboard,
   .click {

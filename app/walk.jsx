@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, House, MessageCircle, Music, Music
 import { timer } from "d3-timer";
 import * as T from "three";
 import { makeWorld } from "./diorama";
+import { projects } from "./projects";
 import { sofarRoom } from "./sofar.js";
 import { klarnaRoom, roomX, threshold, roomEnd } from "./klarna";
 import { cityStart, plazaX } from "./buenos-aires";
@@ -460,7 +461,7 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
       </div>
       <a
         className="booking-alert"
-        href="https://scen.live/"
+        href={projects.scen.href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="you just got booked! Visit scen.live (opens in a new tab)"
@@ -471,7 +472,7 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
       </a>
       <a
         className="scrum-notes"
-        href="https://scrum.fede.nu/"
+        href={projects.scrum.href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Visit Scrum (opens in a new tab)"
@@ -481,7 +482,7 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
       </a>
       <a
         className="ramp-crew"
-        href="https://rampcrew.party/"
+        href={projects.rampCrew.href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Hi! Visit Ramp Crew (opens in a new tab)"
@@ -492,7 +493,7 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
       {location === 1 && (
         <a
           className="arlanda-sign"
-          href="https://rateairports.com/"
+          href={projects.rateAirports.href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Welcome to Arlanda — visit Rate Airports (opens in a new tab)"
@@ -502,7 +503,7 @@ export default function Walk({ location, onTravel, concert, onVisit, onReady }) 
           <ArrowUpRight />
         </a>
       )}
-      <a className="boat-banana" href="https://gorillabas.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Gorillabas (opens in a new tab)">
+      <a className="boat-banana" href={projects.gorillas.href} target="_blank" rel="noopener noreferrer" aria-label="Visit Gorillabas (opens in a new tab)">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <defs>
             <linearGradient id="peel" x2="0.35" y2="1">
