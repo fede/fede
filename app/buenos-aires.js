@@ -9,6 +9,68 @@ const curb = 9.8;
 const laneWidth = 1.9;
 const outer = curb + 2 * laneWidth;
 
+const roadDistance = ({ x, z }) => Math.hypot(x - plazaX, z - centerZ);
+const braking = 2.5;
+const acceleration = 1.8;
+const queueSpacing = 3.35;
+
+// Track distance to the stop line along each lane. Cars keep their order
+// around the loop, including when the lead car wraps past the crossing.
+export function roundabout(taxis) {
+  const lanes = [0, 1].map((lane) => {
+    const radius = curb + (lane + 0.5) * laneWidth;
+    const length = 2 * Math.PI * radius;
+    const cruise = lane ? 3.1 : 2.4;
+    // Leave room for the bonnet beyond the full walkable strip, even off the stripes.
+    const stop = Math.PI - Math.asin((6.4 - centerZ) / radius);
+    const crossing = (Math.PI - Math.asin((-2.4 - centerZ) / radius) - stop) * radius;
+    const cars = taxis.filter((_, i) => i % 2 === lane).map((taxi, i, row) => ({
+      ...taxi, distance: (i + 0.5 * lane) * length / row.length, speed: cruise,
+    }));
+    return { radius, length, cruise, stop, crossing, cars };
+  });
+  let occupied = false;
+  function update(dt, player, dog, velocity) {
+    const radius = roadDistance(player);
+    const radialSpeed = ((player.x - plazaX) * velocity.x + (player.z - centerZ) * velocity.z) / radius;
+    const companion = roadDistance(dog);
+    // Ask for a gap early on the long approach, but let traffic flow in the plaza.
+    const walkerApproaching = player.x < plazaX && (
+      (radius >= curb - 1.9 && radius <= outer + 2 + Math.max(0, -radialSpeed) * 5) ||
+      (radius < curb && radialSpeed > 0.1 && radius + radialSpeed * 5 >= curb)
+    );
+    const dogCrossing = dog.x < plazaX && companion > curb - 1 && companion < outer + 1;
+    occupied = false;
+    for (const { radius, length, cruise, stop, crossing, cars } of lanes) {
+      // Plan against the same snapshot so a queue can't overlap at low frame rates.
+      cars.forEach((taxi, i) => {
+        const ahead = cars[(i + cars.length - 1) % cars.length];
+        const gap = T.MathUtils.euclideanModulo(taxi.distance - ahead.distance, length) - queueSpacing;
+        const room = Math.max(0, walkerApproaching || dogCrossing ? Math.min(gap, taxi.distance) : gap);
+        const safeSpeed = Math.sqrt(2 * braking * room);
+        taxi.lights.emissiveIntensity = safeSpeed <= taxi.speed ? 2 : 0;
+        taxi.speed = Math.min(cruise, taxi.speed + acceleration * dt, safeSpeed);
+        taxi.travel = Math.min(room, taxi.speed * dt);
+      });
+      for (const taxi of cars) {
+        taxi.distance -= taxi.travel;
+        if (taxi.distance < 0) taxi.distance += length;
+        if (taxi.distance > length - crossing) occupied = true;
+        const angle = stop - taxi.distance / radius;
+        taxi.car.position.x = plazaX + radius * Math.cos(angle);
+        taxi.car.position.z = centerZ + radius * Math.sin(angle);
+        taxi.car.rotation.y = -angle;
+      }
+    }
+  }
+  // A taxi already past the line must clear the crossing before entry.
+  function canEnter(point) {
+    const radius = roadDistance(point);
+    return !occupied || point.x >= plazaX || radius < curb - 1.5 || radius > outer + 1.5;
+  }
+  return { update, canEnter };
+}
+
 export function buenosAires(
   scene,
   { group, box, tube, mesh, sign, bake, random },
@@ -165,6 +227,7 @@ export function buenosAires(
   const taxiCount = 10;
   for (let i = 0; i < taxiCount; i++) {
     const car = group(scene, 0, 0.055, 0);
+    const lights = new T.MeshStandardMaterial({ color: "#ce2a21", emissive: "#ff3320" });
     box(car, "#1b1d23", 0, 0.31, 0, 1.12, 0.448, 2.54);
     box(car, glass, 0, 0.652, -0.12, 0.97, 0.376, 1.482);
     box(car, "#ffbc19", 0, 0.87, -0.12, 1.03, 0.122, 1.534);
@@ -172,7 +235,7 @@ export function buenosAires(
     for (const a of [-1, 1]) {
       box(car, "#f8ba2c", a * 0.48, 0.657, -0.142, 0.049, 0.382, 0.077);
       box(car, limestone, a * 0.371, 0.381, 1.277, 0.253, 0.104, 0.024);
-      box(car, "#ce2a21", a * 0.371, 0.381, -1.277, 0.253, 0.104, 0.024);
+      box(car, lights, a * 0.371, 0.381, -1.277, 0.253, 0.104, 0.024);
       for (const k of [-1, 1])
         tube(
           car,
@@ -185,16 +248,7 @@ export function buenosAires(
           0.418,
         ).rotation.z = Math.PI / 2;
     }
-    taxis.push(car);
+    taxis.push({ car, lights });
   }
-  return (time) =>
-    taxis.forEach((taxi, i) => {
-      const lane = i % 2;
-      const radius = curb + (lane + 0.5) * laneWidth;
-      const speed = lane ? 3.1 : 2.4;
-      const angle = (time * speed) / radius + (i * 2 * Math.PI) / taxiCount;
-      taxi.position.x = plazaX + radius * Math.cos(angle);
-      taxi.position.z = centerZ + radius * Math.sin(angle);
-      taxi.rotation.y = -angle;
-    });
+  return roundabout(taxis);
 }

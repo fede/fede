@@ -64,7 +64,7 @@ function walk(root, onTravel, onVisit, onReady) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   scene.add(sun, sun.target, new T.HemisphereLight("#e0ecff", "#cebcae", 1.53));
-  const { player, dog, boat, handlers, pose } = makeWorld(scene);
+  const { player, dog, boat, handlers, pose, advanceTraffic } = makeWorld(scene);
   const crew = root.querySelector(".ramp-crew");
   const crewPoint = new T.Vector3();
   const banana = root.querySelector(".boat-banana");
@@ -124,6 +124,7 @@ function walk(root, onTravel, onVisit, onReady) {
     step = 0,
     pace = 0;
   const direction = new T.Vector3();
+  const nextPosition = new T.Vector3();
   const exit = new T.Vector3(5, 0.05, 0.28);
   function start() {
     greeting.hidden = true;
@@ -243,19 +244,23 @@ function walk(root, onTravel, onVisit, onReady) {
         direction.z += b - slope * a;
       });
     }
-    const moving = direction.length() > 0.015;
+    const walking = direction.length() > 0.015;
+    const speed = auto ? 4.3 : 3;
+    const distance = Math.min(direction.length(), dt * speed);
+    direction.setLength(walking ? speed : 0);
+    nextPosition.copy(pos).addScaledVector(direction, distance / speed);
+    constrain(nextPosition);
+    const clearToCross = advanceTraffic(dt, direction, nextPosition);
+    const moving = walking && clearToCross;
     if (moving) {
-      const distance = Math.min(direction.length(), dt * (auto ? 4.3 : 3));
-      direction.normalize();
-      pos.addScaledVector(direction, distance);
-      constrain(pos);
+      pos.copy(nextPosition);
       turn(
         player,
         Math.atan2(direction.x, direction.z),
         1 - Math.exp(-15 * dt),
       );
       step += distance * 4.6;
-    } else {
+    } else if (!walking) {
       target = null;
       auto = false;
     }
@@ -365,7 +370,7 @@ function walk(root, onTravel, onVisit, onReady) {
     }
     sun.target.position.copy(pos);
     sun.position.set(pos.x - 9, 18, pos.z + 11);
-    sun.shadow.autoUpdate = moving || pace > 0.01;
+    sun.shadow.autoUpdate = moving || pace > 0.01 || pos.x >= cityStart - 5;
     exit.set(stop === 0 ? pos.x + 5 : pos.x - 5, pos.y + 0.05, 0.28);
     destination.classList.toggle("walking", auto);
     next.hidden = stop === 0 || stop === stops.length - 1 || auto;

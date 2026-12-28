@@ -922,11 +922,7 @@ export function makeWorld(scene) {
   const up = new T.Vector3(0, 1, 0);
   const from = new T.Vector3(), to = new T.Vector3();
   let traffic;
-  function pose(time, step, pace) {
-    for (const { wave, head } of handlers) {
-      wave.rotation.z = -0.15 + 0.53 * Math.sin(time * 6);
-      head.rotation.z = 0.09 * Math.sin(time * 3);
-    }
+  function advanceTraffic(dt, velocity, nextPosition) {
     if (player.position.x > cityStart - 23) {
       traffic ??= buenosAires(scene, {
         group,
@@ -937,7 +933,15 @@ export function makeWorld(scene) {
         bake,
         random,
       });
-      traffic(time);
+      traffic.update(dt, player.position, dog.position, velocity);
+      return traffic.canEnter(nextPosition);
+    }
+    return true;
+  }
+  function pose(time, step, pace) {
+    for (const { wave, head } of handlers) {
+      wave.rotation.z = -0.15 + 0.53 * Math.sin(time * 6);
+      head.rotation.z = 0.09 * Math.sin(time * 3);
     }
     waves(time);
     boat.position.y = -0.71 + 0.048 * Math.sin(1.47 * time);
@@ -974,5 +978,5 @@ export function makeWorld(scene) {
     cord.scale.y = to.distanceTo(from);
     cord.quaternion.setFromUnitVectors(up, to.sub(from).normalize());
   }
-  return { player, dog, boat, handlers, pose };
+  return { player, dog, boat, handlers, pose, advanceTraffic };
 }
