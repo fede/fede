@@ -872,12 +872,9 @@ export function makeWorld(scene) {
   contactShadow(dog, 0, 0, 0.92, 1.47);
   ball(dog, white, 0, 0.42, 0, 0.45, 0.49, 0.92);
   ball(dog, white, 0, 0.451, 0.269, 0.442, 0.536, 0.435);
-  const harness = "#22586a";
-  tube(dog, harness, 0, 0.42, 0.046, 0.466, 0.068, 0.508).rotation.x = Math.PI / 2;
-  box(dog, harness, 0, 0.669, 0.127, 0.082, 0.023, 0.235).rotation.x = -0.093;
   const collar = group(dog, 0, 0.567, 0.32);
   collar.rotation.x = 0.69;
-  tube(collar, harness, 0, 0, 0, 0.45, 0.097, 0.5);
+  tube(collar, "#22586a", 0, 0, 0, 0.45, 0.097, 0.5);
   for (const side of [-1, 1])
     tube(collar, "#153943", 0, side * 0.045, 0, 0.454, 0.015, 0.504);
   const clip = mesh(collar, new T.TorusGeometry(0.047, 0.012, 8, 24), gold,
