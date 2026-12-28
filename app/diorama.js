@@ -201,7 +201,49 @@ export function makeWorld(scene) {
     mesh(bag, new T.TorusGeometry(0.091, 0.017, 6, 16), ink, 0.269, 0.673, 0, 1, 1.52, 1);
   }
 
-  function tarotShop(house) {
+  function doorwayMist(origin) {
+    const mist = group(scene, origin.x, origin.y, origin.z);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    const haze = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    haze.addColorStop(0, "#fff");
+    haze.addColorStop(0.5, "#ffffff65");
+    haze.addColorStop(1, "#ffffff00");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, 128, 128);
+    const map = new T.CanvasTexture(canvas);
+    for (let i = 0; i < 12; i++) {
+      mist.add(new T.Sprite(new T.SpriteMaterial({
+        map, color: i % 2 ? "#e3ceff" : "#c88aff", depthWrite: false,
+      })));
+    }
+    return (time) => {
+      mist.visible = player.position.x < 4;
+      if (!mist.visible) return;
+      mist.children.forEach((puff, i) => {
+        const age = (time / 5 + i / mist.children.length) % 1;
+        const phase = i * 2.4 + age * 4;
+        puff.position.set(
+          age * 1.15 + (0.35 + age) * Math.sin(phase),
+          age * (0.24 + 0.19 * Math.cos(phase)),
+          age * 1.65,
+        );
+        puff.scale.set(0.86 + age * 1.8, 0.28 + age * 0.69, 1);
+        puff.material.opacity = 0.39 * Math.sin(Math.PI * age);
+      });
+    };
+  }
+  let animateMist, tarotWindow;
+  function tarotShop(facade) {
+    const house = group(facade, 0.2, 0, 0);
+    house.scale.set(0.9, 0.9, 1);
+    animateMist = doorwayMist(house.localToWorld(new T.Vector3(-1.78, 0.21, 0.66)));
+    tarotWindow = {
+      corner: house.localToWorld(new T.Vector3(-0.92, 2.7, 0.36)),
+      width: 3.4 * house.scale.x,
+      height: 2.2 * house.scale.y,
+    };
     const plum = "#352042", brass = "#e4ad61";
     box(house, plum, 0, 1.62, 0.14, 5.4, 3.24, 0.28);
     for (const x of [-2.56, -1, 2.56]) {
@@ -1035,6 +1077,7 @@ export function makeWorld(scene) {
       head.rotation.z = 0.09 * Math.sin(time * 3);
     }
     waves(time);
+    animateMist(time);
     boat.position.y = -0.71 + 0.048 * Math.sin(1.47 * time);
     boat.rotation.z = 0.024 * Math.cos(1.64 * time);
     boat.rotation.x = 0.042 * Math.sin(time);
@@ -1069,5 +1112,5 @@ export function makeWorld(scene) {
     cord.scale.y = to.distanceTo(from);
     cord.quaternion.setFromUnitVectors(up, to.sub(from).normalize());
   }
-  return { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint };
+  return { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint, tarotWindow };
 }

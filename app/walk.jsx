@@ -65,7 +65,7 @@ function walk(root, onTravel, onVisit, onReady) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   scene.add(sun, sun.target, new T.HemisphereLight("#e0ecff", "#cebcae", 1.53));
-  const { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint } = makeWorld(scene);
+  const { player, dog, boat, handlers, pose, advanceTraffic, bookingPoint, tarotWindow } = makeWorld(scene);
   const booking = root.querySelector(".booking-alert");
   const bookingScreen = new T.Vector3();
   const crew = root.querySelector(".ramp-crew");
@@ -73,6 +73,8 @@ function walk(root, onTravel, onVisit, onReady) {
   const banana = root.querySelector(".boat-banana");
   const stickies = root.querySelector(".scrum-notes");
   const tarot = root.querySelector(".tarot-window");
+  tarot.style.width = `${tarotWindow.width * 100}px`;
+  tarot.style.height = `${tarotWindow.height * 100}px`;
   const wallCorner = new T.Vector3();
   const wallAcross = new T.Vector3();
   const wallDown = new T.Vector3();
@@ -354,7 +356,8 @@ function walk(root, onTravel, onVisit, onReady) {
     camera.updateMatrixWorld();
     if (pos.x <= 22) {
       placeOnWall(stickies, 10, 2.35, -3.68, 2.16, 1.44, true);
-      placeOnWall(tarot, -11.92, 2.7, -3.19, 3.4, 2.2);
+      const { corner, width, height } = tarotWindow;
+      placeOnWall(tarot, corner.x, corner.y, corner.z, width, height);
     } else {
       stickies.hidden = tarot.hidden = true;
     }
