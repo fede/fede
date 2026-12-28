@@ -720,7 +720,7 @@ export function makeWorld(scene) {
     [0.28, 0.1],
     [0.3, 0],
   ]);
-  const beard = "#50352b", hair = "#211a17";
+  const beard = "#282423", hair = "#090a0c";
   form(head, beard, 0, 0, 0, 1.12, [
     [-0.29, 0.04, 0.13], [-0.262, 0.116, 0.105],
     [-0.194, 0.19, 0.052], [-0.122, 0.217, 0.008], [-0.061, 0.205],
@@ -732,7 +732,7 @@ export function makeWorld(scene) {
   // Swept crown with a shorter taper at the temples.
   for (let i = 0; i < 12; i++) {
     const x = (i - 5.5) * 0.037;
-    const lock = ball(head, [hair, "#332720", "#2a201c"][i % 3],
+    const lock = ball(head, [hair, "#17191c", "#101114"][i % 3],
       x, 0.322 - 1.52 * x * x + 0.016 * Math.sin(i * 5), 0.081 - x * x,
       0.109, 0.143, 0.448 - 2 * x * x);
     lock.rotation.set(-0.23, 0.32 - x, 0.23);
@@ -753,6 +753,11 @@ export function makeWorld(scene) {
   }
   for (const s of [-1, 1]) {
     ball(head, skin, 0.237 * s, -0.018, 0, 0.083, 0.141, 0.085);
+    const temple = group(head, s * 0.224, 0.104, 0.045);
+    temple.rotation.x = 0.24;
+    ball(temple, hair, 0, 0, 0, 0.071, 0.21, 0.133);
+    ball(temple, "#85888a", s * 0.034, 0, 0.012, 0.008, 0.095, 0.009);
+    ball(temple, "#64676a", s * 0.034, 0.013, -0.011, 0.007, 0.067, 0.008);
     ball(head, beard, 0.209 * s, -0.051, 0.069, 0.048, 0.193, 0.069);
     ball(head, beard, 0.051 * s, -0.119, 0.264, 0.121, 0.04, 0.025).rotation.z = -s * 0.25;
     ball(head, hair, 0.112 * s, 0.087, 0.233, 0.169, 0.035, 0.04).rotation.y = s * 0.44;
