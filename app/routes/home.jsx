@@ -26,7 +26,7 @@ export async function loader() {
 }
 
 export const meta = () => [
-  { title: "Fede Ratier — A walk through Stockholm" },
+  { title: "Fede Ratier" },
   {
     name: "description",
     content:
